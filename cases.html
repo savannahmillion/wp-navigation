@@ -10,11 +10,19 @@
 <body data-page="cases">
 <main id="main">
   <div class="app-main__inner">
-    <div class="app-pagehead"><div><h1 id="page-h">Cases</h1><p>This page isn't built in the nav mockup. It's here so every link in the navigation goes somewhere.</p></div></div>
-    <div class="wf-placeholder" style="min-height: 24rem"><span>Page content</span></div>
+    <div class="app-pagehead"><div><h1 id="page-h">Cases</h1><p>A stand-in for the case list, so you can get to case pages.</p></div></div>
+    <ul id="case-list"></ul>
   </div>
 </main>
 <script src="app.js"></script>
+<script>
+(function () {
+  var W = window.WPNAV, esc = W.esc;
+  document.getElementById("case-list").innerHTML = W.CASES.map(function (c) {
+    return '<li><a href="case.html?id=' + c.id + '">' + c.id + " · " + esc(W.CLIENTS[c.hoh][0]) + "</a></li>";
+  }).join("");
+})();
+</script>
 <script src="wf/js/wireframe.js" defer></script>
 </body>
 </html>
