@@ -1,0 +1,17 @@
+/* ==========================================================================
+   Prototype Wireframe Design System — entry point.
+   Link this one file:  <link rel="stylesheet" href="css/wireframe.css">
+   Order matters: fonts → tokens → base → components.
+   ========================================================================== */
+
+@import url("fonts.css");
+@import url("tokens.css");
+@import url("base.css");
+
+@import url("components/button.css");
+@import url("components/form.css");
+@import url("components/choice.css");
+@import url("components/search.css");
+@import url("components/menu.css");
+@import url("components/alert.css");
+@import url("components/header-footer.css");

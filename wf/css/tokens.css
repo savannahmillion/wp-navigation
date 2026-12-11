@@ -1,0 +1,168 @@
+/* ==========================================================================
+   Design tokens — the single source of truth.
+   Change values here; components only reference these variables.
+
+   Layers:
+   1. Primitive tokens  (--wf-gray-*, --wf-red-*, ...)   raw values
+   2. Semantic tokens   (--wf-color-text, ...)            what components use
+   Components should use SEMANTIC tokens wherever one exists.
+
+   Contrast notes (against #ffffff unless stated) are checked by
+   index.html (live swatches) and axe-core. AAA text = 7:1, AA text = 4.5:1,
+   non-text UI (borders, icons) = 3:1.
+   ========================================================================== */
+
+:root {
+  /* ---------- Primitive: grays ---------- */
+  --wf-white: #ffffff;
+  --wf-gray-5: #f2f2f2;
+  --wf-gray-10: #e6e6e6;
+  --wf-gray-20: #cccccc;
+  --wf-gray-30: #b3b3b3;
+  --wf-gray-50: #767676;   /* 4.54:1 — AA text minimum */
+  --wf-gray-60: #5c5c5c;   /* 6.9:1 */
+  --wf-gray-70: #454545;   /* 9.7:1 — AAA */
+  --wf-gray-80: #2e2e2e;
+  --wf-gray-90: #1b1b1b;   /* 17:1 */
+  --wf-black: #000000;
+
+  /* ---------- Primitive: the few colors ---------- */
+  --wf-blue-link: #0000ff;   /* 8.6:1 — AAA. Hyperlinks + focus ring only. */
+  --wf-purple-visited: #551a8b; /* 10.6:1 — AAA. Visited links only. */
+
+  --wf-red-5: #fbeaea;
+  --wf-red-10: #f4c9c9;
+  --wf-red-60: #a80c0c;     /* 7.7:1 — AAA */
+  --wf-red-70: #8b0a03;
+  --wf-red-80: #5c1111;
+
+  --wf-yellow-5: #fff8d6;
+  --wf-yellow-20: #fee685;  /* prototype banner */
+  --wf-yellow-40: #ffbe2e;  /* warning accent bar */
+  --wf-yellow-70: #6b4d00;  /* warning icon / text on yellow */
+
+  --wf-cyan-5: #e7f6f8;
+  --wf-cyan-40: #00bde3;    /* info accent bar (decorative) */
+  --wf-cyan-70: #00596b;    /* info icon / text, 7.6:1 */
+
+  /* ---------- Semantic: text ---------- */
+  --wf-color-text: var(--wf-gray-90);
+  --wf-color-text-secondary: var(--wf-gray-70);  /* hints, descriptions — still AAA */
+  --wf-color-text-disabled: var(--wf-gray-50);
+  --wf-color-text-inverse: var(--wf-white);
+
+  /* ---------- Semantic: surfaces ---------- */
+  --wf-color-bg: var(--wf-white);
+  --wf-color-bg-subtle: var(--wf-gray-5);
+  --wf-color-bg-muted: var(--wf-gray-10);
+  --wf-color-bg-inverse: var(--wf-gray-90);
+
+  /* ---------- Semantic: borders ---------- */
+  --wf-color-border: var(--wf-gray-60);          /* form controls (≥3:1) */
+  --wf-color-border-strong: var(--wf-gray-90);
+  --wf-color-border-subtle: var(--wf-gray-20);   /* dividers, decorative only */
+  --wf-color-border-disabled: var(--wf-gray-30);
+
+  /* ---------- Semantic: interaction ---------- */
+  --wf-color-link: var(--wf-blue-link);
+  --wf-color-link-visited: var(--wf-purple-visited);
+  --wf-color-link-hover: var(--wf-blue-link);
+  --wf-color-focus: var(--wf-blue-link);
+
+  --wf-color-action: var(--wf-gray-90);          /* primary button bg */
+  --wf-color-action-hover: var(--wf-gray-70);
+  --wf-color-action-active: var(--wf-black);
+
+  /* ---------- Semantic: status ---------- */
+  --wf-color-error: var(--wf-red-60);
+  --wf-color-error-hover: var(--wf-red-70);
+  --wf-color-error-active: var(--wf-red-80);
+  --wf-color-error-bg: var(--wf-red-5);
+  --wf-color-error-bg-hover: var(--wf-red-10);
+
+  --wf-color-warning: var(--wf-yellow-40);
+  --wf-color-warning-text: var(--wf-yellow-70);
+  --wf-color-warning-bg: var(--wf-yellow-5);
+
+  --wf-color-info: var(--wf-cyan-40);
+  --wf-color-info-text: var(--wf-cyan-70);
+  --wf-color-info-bg: var(--wf-cyan-5);
+
+  --wf-color-prototype-banner: var(--wf-yellow-20);
+
+  /* ---------- Typography ---------- */
+  --wf-font-sans: "Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --wf-font-mono: "Noto Sans Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --wf-font-icon: "Material Symbols Outlined";
+
+  /* Type scale (rem, 1rem = 16px). Nothing smaller than 14px. */
+  --wf-text-sm: 0.875rem;   /* 14 */
+  --wf-text-md: 1rem;       /* 16 — body */
+  --wf-text-lg: 1.125rem;   /* 18 */
+  --wf-text-xl: 1.25rem;    /* 20 */
+  --wf-text-2xl: 1.5rem;    /* 24 */
+  --wf-text-3xl: 2rem;      /* 32 */
+  --wf-text-4xl: 2.5rem;    /* 40 */
+  --wf-text-5xl: 3rem;      /* 48 */
+
+  --wf-weight-regular: 400;
+  --wf-weight-medium: 500;
+  --wf-weight-semibold: 600;
+  --wf-weight-bold: 700;
+
+  --wf-leading-tight: 1.2;
+  --wf-leading-snug: 1.35;
+  --wf-leading-normal: 1.5;   /* WCAG 1.4.8 (AAA) body minimum */
+  --wf-leading-relaxed: 1.65;
+
+  --wf-measure: 68ch;         /* WCAG 1.4.8 (AAA): lines ≤ 80 characters */
+
+  /* ---------- Spacing (4px grid) ---------- */
+  --wf-space-0: 0;
+  --wf-space-0-5: 0.125rem; /* 2 */
+  --wf-space-1: 0.25rem;    /* 4 */
+  --wf-space-2: 0.5rem;     /* 8 */
+  --wf-space-3: 0.75rem;    /* 12 */
+  --wf-space-4: 1rem;       /* 16 */
+  --wf-space-5: 1.25rem;    /* 20 */
+  --wf-space-6: 1.5rem;     /* 24 */
+  --wf-space-8: 2rem;       /* 32 */
+  --wf-space-10: 2.5rem;    /* 40 */
+  --wf-space-12: 3rem;      /* 48 */
+  --wf-space-16: 4rem;      /* 64 */
+
+  /* ---------- Sizing ---------- */
+  /* Regular controls are 44px tall to meet WCAG 2.5.5 (AAA) target size.
+     Small controls are 32px: they meet 2.5.8 (AA, 24px) but not AAA. */
+  --wf-control-sm: 2rem;      /* 32 */
+  --wf-control-md: 2.75rem;   /* 44 */
+  --wf-control-lg: 3.5rem;    /* 56 */
+
+  --wf-icon-sm: 1.125rem;     /* 18 */
+  --wf-icon-md: 1.5rem;       /* 24 */
+  --wf-icon-lg: 2rem;         /* 32 */
+
+  --wf-choice-sm: 1.125rem;   /* checkbox/radio box, 18 */
+  --wf-choice-md: 1.5rem;     /* 24 */
+
+  --wf-container: 75rem;      /* 1200 */
+
+  /* ---------- Borders & radius ---------- */
+  --wf-border-1: 1px;
+  --wf-border-2: 2px;
+  --wf-border-4: 4px;
+  --wf-radius-sm: 2px;
+  --wf-radius-md: 4px;
+  --wf-radius-pill: 999px;
+
+  /* ---------- Focus ---------- */
+  --wf-focus-width: 3px;
+  --wf-focus-offset: 2px;
+
+  /* ---------- Motion (kept minimal on purpose) ---------- */
+  --wf-duration: 120ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --wf-duration: 0ms; }
+}

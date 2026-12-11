@@ -1,0 +1,80 @@
+/* ==========================================================================
+   Alert (error / warning / info) and the Prototype banner
+
+   <div class="wf-alert wf-alert--warning" role="status">
+     <span class="wf-icon wf-alert__icon" aria-hidden="true">warning</span>
+     <div class="wf-alert__body">
+       <h3 class="wf-alert__heading">Heading</h3>
+       <p class="wf-alert__text">Message.</p>
+     </div>
+   </div>
+
+   Use role="alert" only for errors that appear after the page loads.
+   Icons: error -> "error", warning -> "warning", info -> "info".
+   ========================================================================== */
+
+.wf-alert {
+  --_accent: var(--wf-color-border-strong);
+  --_icon: var(--wf-color-text);
+  --_bg: var(--wf-color-bg-subtle);
+  display: flex;
+  gap: var(--wf-space-3);
+  padding: var(--wf-space-4);
+  margin: 0 0 var(--wf-space-4);
+  background: var(--_bg);
+  border-left: var(--wf-space-2) solid var(--_accent);
+  color: var(--wf-color-text);
+}
+.wf-alert__icon { color: var(--_icon); }
+.wf-alert__body { flex: 1; min-width: 0; }
+/* Doubled class so page-level heading styles (h2–h4 margins/sizes) can't push
+   the heading off the icon's line. Icon (24px) aligns with the heading's first line. */
+.wf-alert .wf-alert__heading {
+  margin: 0 0 var(--wf-space-1);
+  font-size: var(--wf-text-lg);
+  font-weight: var(--wf-weight-bold);
+  line-height: var(--wf-leading-snug);
+}
+.wf-alert__text { margin: 0; }
+.wf-alert__text + .wf-alert__text { margin-top: var(--wf-space-2); }
+
+.wf-alert--error   { --_accent: var(--wf-color-error);   --_icon: var(--wf-color-error);        --_bg: var(--wf-color-error-bg); }
+.wf-alert--warning { --_accent: var(--wf-color-warning); --_icon: var(--wf-color-warning-text); --_bg: var(--wf-color-warning-bg); }
+.wf-alert--info    { --_accent: var(--wf-color-info);    --_icon: var(--wf-color-info-text);    --_bg: var(--wf-color-info-bg); }
+
+.wf-alert--slim { padding: var(--wf-space-2) var(--wf-space-4); align-items: center; }
+.wf-alert--slim .wf-alert__icon { font-size: var(--wf-icon-sm); }
+
+/* ---------- Prototype banner ----------
+   Goes first inside <body>, before the skip link target and header.
+   <div class="wf-prototype-banner" role="region" aria-label="Prototype notice">
+     <div class="wf-container wf-prototype-banner__inner">
+       <span class="wf-icon" aria-hidden="true">construction</span>
+       <p class="wf-prototype-banner__text"><strong>This is a prototype.</strong>
+         All data is fictional, and these designs are not final.</p>
+     </div>
+   </div> */
+
+.wf-prototype-banner {
+  background: var(--wf-color-prototype-banner);
+  color: var(--wf-color-text);
+  border-bottom: var(--wf-border-1) solid var(--wf-color-warning);
+  font-size: var(--wf-text-sm);
+}
+.wf-prototype-banner__inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--wf-space-2);
+  min-height: var(--wf-control-sm);
+  padding-block: var(--wf-space-1);
+  text-align: center;
+}
+.wf-prototype-banner__inner .wf-icon { font-size: var(--wf-icon-sm); }
+.wf-prototype-banner__text { margin: 0; max-width: none; }
+
+.wf-prototype-banner--sticky {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+}

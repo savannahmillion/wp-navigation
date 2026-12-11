@@ -1,0 +1,153 @@
+/* ==========================================================================
+   Button
+   <button class="wf-button" type="button">Save</button>
+
+   Variants:  (default = primary) | --secondary | --outline
+   Tone:      --danger  (combine with any variant: "error" / destructive)
+   Size:      (default = regular, 44px) | --sm (32px)
+   Icons:     put <span class="wf-icon" aria-hidden="true">name</span>
+              before (leading) or after (trailing) the label.
+   Icon-only: --icon-only + a .wf-sr-only label.
+   Disabled:  [disabled] on <button>, aria-disabled="true" on <a>.
+   Demo-only state classes: .is-hover, .is-active, .is-focus
+   ========================================================================== */
+
+.wf-button {
+  /* Private custom props; variants only swap these */
+  --_bg: var(--wf-color-action);
+  --_fg: var(--wf-color-text-inverse);
+  --_border: var(--wf-color-action);
+  --_bg-hover: var(--wf-color-action-hover);
+  --_border-hover: var(--wf-color-action-hover);
+  --_bg-active: var(--wf-color-action-active);
+  --_border-active: var(--wf-color-action-active);
+  --_fg-hover: var(--_fg);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--wf-space-2);
+  min-height: var(--wf-control-md);
+  min-width: var(--wf-control-md);
+  padding: 0 var(--wf-space-5);
+  margin: 0;
+  font-family: var(--wf-font-sans);
+  font-size: var(--wf-text-md);
+  font-weight: var(--wf-weight-semibold);
+  line-height: var(--wf-leading-tight);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--_fg);
+  background: var(--_bg);
+  border: var(--wf-border-2) solid var(--_border);
+  border-radius: var(--wf-radius-md);
+  cursor: pointer;
+  transition: background-color var(--wf-duration), border-color var(--wf-duration);
+}
+.wf-button:visited { color: var(--_fg); }
+
+.wf-button:hover,
+.wf-button.is-hover {
+  background: var(--_bg-hover);
+  border-color: var(--_border-hover);
+  color: var(--_fg-hover);
+}
+.wf-button:active,
+.wf-button.is-active,
+.wf-button[aria-pressed="true"],
+.wf-button[aria-expanded="true"] {
+  background: var(--_bg-active);
+  border-color: var(--_border-active);
+  color: var(--_fg-hover);
+}
+.wf-button:active { transform: translateY(1px); }
+
+/* ---------- Variants ---------- */
+
+.wf-button--secondary {
+  --_bg: var(--wf-gray-10);
+  --_fg: var(--wf-color-text);
+  --_border: var(--wf-gray-10);
+  --_bg-hover: var(--wf-gray-20);
+  --_border-hover: var(--wf-gray-20);
+  --_bg-active: var(--wf-gray-30);
+  --_border-active: var(--wf-gray-30);
+}
+
+.wf-button--outline {
+  --_bg: transparent;
+  --_fg: var(--wf-color-text);
+  --_border: var(--wf-color-border-strong);
+  --_bg-hover: var(--wf-gray-5);
+  --_border-hover: var(--wf-color-border-strong);
+  --_bg-active: var(--wf-gray-10);
+  --_border-active: var(--wf-black);
+}
+
+/* ---------- Danger / error tone ---------- */
+
+.wf-button--danger {
+  --_bg: var(--wf-color-error);
+  --_fg: var(--wf-color-text-inverse);
+  --_border: var(--wf-color-error);
+  --_bg-hover: var(--wf-color-error-hover);
+  --_border-hover: var(--wf-color-error-hover);
+  --_bg-active: var(--wf-color-error-active);
+  --_border-active: var(--wf-color-error-active);
+}
+.wf-button--danger.wf-button--secondary {
+  --_bg: var(--wf-color-error-bg);
+  --_fg: var(--wf-color-error-active);
+  --_border: var(--wf-color-error-bg);
+  --_bg-hover: var(--wf-color-error-bg-hover);
+  --_border-hover: var(--wf-color-error-bg-hover);
+  --_bg-active: var(--wf-red-10);
+  --_border-active: var(--wf-color-error);
+}
+.wf-button--danger.wf-button--outline {
+  --_bg: transparent;
+  --_fg: var(--wf-color-error);
+  --_border: var(--wf-color-error);
+  --_bg-hover: var(--wf-color-error-bg);
+  --_border-hover: var(--wf-color-error-hover);
+  --_fg-hover: var(--wf-color-error-active);
+  --_bg-active: var(--wf-color-error-bg-hover);
+  --_border-active: var(--wf-color-error-active);
+}
+
+/* ---------- Sizes ---------- */
+
+.wf-button--sm {
+  min-height: var(--wf-control-sm);
+  min-width: var(--wf-control-sm);
+  padding: 0 var(--wf-space-3);
+  font-size: var(--wf-text-sm);
+  gap: var(--wf-space-1);
+}
+.wf-button--sm .wf-icon { font-size: var(--wf-icon-sm); }
+
+.wf-button--icon-only { padding: 0; }
+
+.wf-button--block { display: flex; width: 100%; }
+
+/* ---------- Disabled ---------- */
+
+.wf-button:disabled,
+.wf-button[aria-disabled="true"] {
+  --_bg: var(--wf-gray-10);
+  --_fg: var(--wf-color-text-disabled);
+  --_border: var(--wf-gray-10);
+  --_bg-hover: var(--_bg);
+  --_border-hover: var(--_border);
+  --_bg-active: var(--_bg);
+  --_border-active: var(--_border);
+  --_fg-hover: var(--_fg);
+  cursor: not-allowed;
+  transform: none;
+}
+.wf-button--outline:disabled,
+.wf-button--outline[aria-disabled="true"] {
+  --_bg: transparent;
+  --_border: var(--wf-color-border-disabled);
+}

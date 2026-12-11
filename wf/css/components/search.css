@@ -1,0 +1,86 @@
+/* ==========================================================================
+   Search bar
+   <form class="wf-search" role="search" action="#">
+     <label class="wf-sr-only" for="q">Search</label>
+     <input class="wf-search__input" id="q" type="search" name="q">
+     <button class="wf-search__button" type="submit">
+       <span class="wf-icon" aria-hidden="true">search</span>
+       <span class="wf-search__button-text">Search</span>
+     </button>
+   </form>
+
+   Sizes: --sm (32px, icon-only button) | default (44px) | --lg (56px)
+   In --sm the button text is visually hidden but still read aloud.
+   ========================================================================== */
+
+.wf-search {
+  --_h: var(--wf-control-md);
+  display: flex;
+  width: 100%;
+  max-width: 36rem;
+}
+
+.wf-search__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: var(--_h);
+  margin: 0;
+  padding: 0 var(--wf-space-3);
+  font-family: var(--wf-font-sans);
+  font-size: var(--wf-text-md);
+  color: var(--wf-color-text);
+  background: var(--wf-color-bg);
+  border: var(--wf-border-1) solid var(--wf-color-border);
+  border-right: 0;
+  border-radius: var(--wf-radius-md) 0 0 var(--wf-radius-md);
+  appearance: none;
+}
+.wf-search__input::-webkit-search-decoration { appearance: none; }
+.wf-search__input::placeholder { color: var(--wf-color-text-secondary); opacity: 1; }
+.wf-search__input:hover { border-color: var(--wf-color-border-strong); }
+.wf-search__input:focus,
+.wf-search__input.is-focus {
+  outline: var(--wf-focus-width) solid var(--wf-color-focus);
+  outline-offset: 0;
+  border-color: var(--wf-color-border-strong);
+  position: relative;
+  z-index: 1;
+}
+
+.wf-search__button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--wf-space-2);
+  height: var(--_h);
+  min-width: var(--_h);
+  margin: 0;
+  padding: 0 var(--wf-space-4);
+  font-family: var(--wf-font-sans);
+  font-size: var(--wf-text-md);
+  font-weight: var(--wf-weight-semibold);
+  color: var(--wf-color-text-inverse);
+  background: var(--wf-color-action);
+  border: 0;
+  border-radius: 0 var(--wf-radius-md) var(--wf-radius-md) 0;
+  cursor: pointer;
+}
+.wf-search__button:hover { background: var(--wf-color-action-hover); }
+.wf-search__button:active { background: var(--wf-color-action-active); }
+
+/* Small: icon-only button */
+.wf-search--sm { --_h: var(--wf-control-sm); max-width: 20rem; }
+.wf-search--sm .wf-search__input { font-size: var(--wf-text-sm); padding: 0 var(--wf-space-2); }
+.wf-search--sm .wf-search__button { padding: 0; }
+.wf-search--sm .wf-search__button .wf-icon { font-size: var(--wf-icon-sm); }
+.wf-search--sm .wf-search__button-text {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0, 0, 0, 0); white-space: nowrap;
+}
+
+/* Large */
+.wf-search--lg { --_h: var(--wf-control-lg); max-width: 48rem; }
+.wf-search--lg .wf-search__input { font-size: var(--wf-text-lg); padding: 0 var(--wf-space-4); }
+.wf-search--lg .wf-search__button { font-size: var(--wf-text-lg); padding: 0 var(--wf-space-6); }
+.wf-search--lg .wf-search__button .wf-icon { font-size: var(--wf-icon-md); }

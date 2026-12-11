@@ -1,0 +1,154 @@
+/* ==========================================================================
+   Header with navigation, and Footer.
+
+   Header:
+   <header class="wf-header">
+     <div class="wf-container wf-header__inner">
+       <a class="wf-header__brand" href="/">
+         <span class="wf-header__logo" aria-hidden="true"></span>
+         Product name
+       </a>
+       <nav class="wf-header__nav" aria-label="Main">
+         <ul class="wf-nav">
+           <li><a class="wf-nav__link" href="#" aria-current="page">Dashboard</a></li>
+           <li><a class="wf-nav__link" href="#">Reports</a></li>
+         </ul>
+       </nav>
+       <div class="wf-header__actions"> optional buttons / small search </div>
+     </div>
+   </header>
+
+   Mark the current page with aria-current="page" (not just a class).
+   ========================================================================== */
+
+.wf-header {
+  background: var(--wf-color-bg);
+  border-bottom: var(--wf-border-1) solid var(--wf-color-border-strong);
+}
+.wf-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wf-space-2) var(--wf-space-8);
+  min-height: 4rem;
+  padding-block: var(--wf-space-2);
+}
+
+.wf-header__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wf-space-3);
+  font-size: var(--wf-text-xl);
+  font-weight: var(--wf-weight-bold);
+  line-height: var(--wf-leading-tight);
+  color: var(--wf-color-text);
+  text-decoration: none;
+}
+.wf-header__brand:visited { color: var(--wf-color-text); }
+.wf-header__brand:hover { text-decoration: underline; }
+
+/* Grey box with an X, standing in for a logo */
+.wf-header__logo {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  border: var(--wf-border-2) solid var(--wf-color-border-strong);
+  background:
+    linear-gradient(to top right, transparent calc(50% - 1px), var(--wf-color-border-strong) 50%, transparent calc(50% + 1px)),
+    linear-gradient(to top left, transparent calc(50% - 1px), var(--wf-color-border-strong) 50%, transparent calc(50% + 1px)),
+    var(--wf-color-bg-muted);
+}
+
+.wf-header__nav { flex: 1 1 auto; }
+.wf-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--wf-space-3);
+  margin-left: auto;
+}
+
+.wf-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--wf-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wf-nav li { margin: 0; }
+
+.wf-nav__link {
+  display: flex;
+  align-items: center;
+  gap: var(--wf-space-1);
+  min-height: var(--wf-control-md);
+  padding: 0 var(--wf-space-3);
+  font-weight: var(--wf-weight-semibold);
+  color: var(--wf-color-text);
+  text-decoration: none;
+  border-bottom: var(--wf-border-4) solid transparent;
+  border-top: var(--wf-border-4) solid transparent;
+}
+.wf-nav__link:visited { color: var(--wf-color-text); }
+.wf-nav__link:hover,
+.wf-nav__link.is-hover {
+  color: var(--wf-color-link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.wf-nav__link[aria-current="page"] {
+  border-bottom-color: var(--wf-color-border-strong);
+}
+
+@media (max-width: 40em) {
+  .wf-header__inner { gap: var(--wf-space-2); }
+  .wf-header__nav { flex-basis: 100%; order: 3; }
+  .wf-nav__link { padding-inline: var(--wf-space-2); }
+}
+
+/* ==========================================================================
+   Footer
+   <footer class="wf-footer">
+     <div class="wf-container">
+       <div class="wf-footer__grid"> ...columns with h2.wf-footer__heading + ul.wf-footer__links </div>
+       <div class="wf-footer__bottom"> org info, copyright </div>
+     </div>
+   </footer>
+   ========================================================================== */
+
+.wf-footer {
+  margin-top: var(--wf-space-16);
+  background: var(--wf-color-bg-subtle);
+  border-top: var(--wf-border-1) solid var(--wf-color-border-strong);
+  font-size: var(--wf-text-sm);
+}
+.wf-footer__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--wf-space-8);
+  padding-block: var(--wf-space-10) var(--wf-space-8);
+}
+.wf-footer__heading {
+  margin: 0 0 var(--wf-space-3);
+  font-size: var(--wf-text-md);
+  font-weight: var(--wf-weight-bold);
+}
+.wf-footer__links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wf-footer__links li + li { margin-top: var(--wf-space-2); }
+.wf-footer__about p:not(.wf-footer__heading) { margin: 0 0 var(--wf-space-2); color: var(--wf-color-text-secondary); }
+
+.wf-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--wf-space-2) var(--wf-space-6);
+  padding-block: var(--wf-space-4) var(--wf-space-6);
+  border-top: var(--wf-border-1) solid var(--wf-color-border-subtle);
+  color: var(--wf-color-text-secondary);
+}
+.wf-footer__bottom p { margin: 0; max-width: none; }

@@ -1,0 +1,101 @@
+/* ==========================================================================
+   Dropdown menu (disclosure pattern, built on <details>/<summary>)
+   Works with zero JS. Add js/wireframe.js to close it on outside click,
+   Escape, and when another menu opens.
+
+   <details class="wf-menu">
+     <summary class="wf-button wf-button--outline">
+       Actions <span class="wf-icon wf-menu__chevron" aria-hidden="true">expand_more</span>
+     </summary>
+     <ul class="wf-menu__list">
+       <li><a class="wf-menu__item" href="#">Edit</a></li>
+       <li><button class="wf-menu__item" type="button">Duplicate</button></li>
+       <li class="wf-menu__divider" aria-hidden="true"></li>
+       <li><button class="wf-menu__item wf-menu__item--danger" type="button">Delete</button></li>
+     </ul>
+   </details>
+
+   Align right edge: .wf-menu--end. For choosing a form value,
+   use a <select class="wf-select"> instead (see form.css).
+   ========================================================================== */
+
+.wf-menu {
+  position: relative;
+  display: inline-block;
+}
+.wf-menu > summary { list-style: none; }
+.wf-menu > summary::-webkit-details-marker { display: none; }
+.wf-menu > summary::marker { content: ""; }
+
+.wf-menu[open] > summary {
+  background: var(--_bg-active);
+  border-color: var(--_border-active);
+}
+.wf-menu__chevron { transition: transform var(--wf-duration); }
+.wf-menu[open] .wf-menu__chevron { transform: rotate(180deg); }
+
+.wf-menu__list {
+  position: absolute;
+  top: calc(100% + var(--wf-space-1));
+  left: 0;
+  z-index: 50;
+  min-width: 12rem;
+  margin: 0;
+  padding: var(--wf-space-1) 0;
+  list-style: none;
+  background: var(--wf-color-bg);
+  border: var(--wf-border-1) solid var(--wf-color-border-strong);
+  border-radius: var(--wf-radius-md);
+  box-shadow: 0 4px 0 0 var(--wf-gray-20);  /* flat, wireframe-y shadow */
+}
+.wf-menu--end .wf-menu__list { left: auto; right: 0; }
+.wf-menu__list li { margin: 0; max-width: none; }
+
+.wf-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--wf-space-2);
+  width: 100%;
+  min-height: var(--wf-control-md);
+  padding: 0 var(--wf-space-4);
+  font-family: var(--wf-font-sans);
+  font-size: var(--wf-text-md);
+  font-weight: var(--wf-weight-regular);
+  text-align: left;
+  text-decoration: none;
+  color: var(--wf-color-text);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.wf-menu__item:visited { color: var(--wf-color-text); }
+.wf-menu__item:hover,
+.wf-menu__item.is-hover { background: var(--wf-color-bg-muted); }
+.wf-menu__item:focus-visible { outline-offset: calc(var(--wf-focus-width) * -1); }
+.wf-menu__item[aria-current="true"],
+.wf-menu__item[aria-current="page"] { font-weight: var(--wf-weight-bold); }
+.wf-menu__item .wf-icon { color: var(--wf-color-text-secondary); }
+
+.wf-menu__item--danger,
+.wf-menu__item--danger:visited,
+.wf-menu__item--danger .wf-icon { color: var(--wf-color-error); }
+.wf-menu__item--danger:hover { background: var(--wf-color-error-bg); }
+
+.wf-menu__item:disabled,
+.wf-menu__item[aria-disabled="true"] {
+  color: var(--wf-color-text-disabled);
+  cursor: not-allowed;
+  background: transparent;
+}
+
+.wf-menu__divider {
+  height: 0;
+  margin: var(--wf-space-1) 0;
+  border-top: var(--wf-border-1) solid var(--wf-color-border-subtle);
+}
+
+.wf-menu--sm .wf-menu__item {
+  min-height: var(--wf-control-sm);
+  padding: 0 var(--wf-space-3);
+  font-size: var(--wf-text-sm);
+}

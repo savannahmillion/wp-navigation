@@ -1,0 +1,277 @@
+/* ==========================================================================
+   Form fields: field wrapper, label, hint, error message,
+   text input, textarea, select, input-with-icon, date inputs, fieldset.
+
+   <div class="wf-field">
+     <label class="wf-label" for="email">Email address</label>
+     <p class="wf-hint" id="email-hint">We'll only use this to contact you.</p>
+     <input class="wf-input" id="email" type="email" aria-describedby="email-hint">
+   </div>
+
+   Error: add .wf-field--error to the wrapper, aria-invalid="true" on the
+   control, and a .wf-error-message whose id is in aria-describedby.
+   Small: add .wf-field--sm to the wrapper (or --sm on the control alone).
+   Demo-only state class: .is-focus
+   ========================================================================== */
+
+.wf-field {
+  margin: 0 0 var(--wf-space-6);
+  max-width: 30rem;
+}
+.wf-field--full { max-width: none; }
+
+.wf-label {
+  display: block;
+  margin: 0 0 var(--wf-space-1);
+  font-size: var(--wf-text-md);
+  font-weight: var(--wf-weight-semibold);
+  line-height: var(--wf-leading-snug);
+  color: var(--wf-color-text);
+}
+.wf-label__optional {
+  font-weight: var(--wf-weight-regular);
+  color: var(--wf-color-text-secondary);
+}
+
+.wf-hint {
+  margin: 0 0 var(--wf-space-2);
+  font-size: var(--wf-text-sm);
+  line-height: var(--wf-leading-normal);
+  color: var(--wf-color-text-secondary);
+}
+
+.wf-error-message {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--wf-space-1);
+  margin: 0 0 var(--wf-space-2);
+  font-size: var(--wf-text-sm);
+  font-weight: var(--wf-weight-semibold);
+  line-height: var(--wf-leading-snug);
+  color: var(--wf-color-error);
+}
+.wf-error-message .wf-icon { font-size: var(--wf-icon-sm); margin-top: 0.05em; }
+
+/* Error group: thick red bar on the left is a non-color cue (USWDS pattern) */
+.wf-field--error {
+  border-left: var(--wf-border-4) solid var(--wf-color-error);
+  padding-left: var(--wf-space-4);
+}
+
+/* ---------- Text input, textarea, select ---------- */
+
+.wf-input,
+.wf-textarea,
+.wf-select {
+  display: block;
+  width: 100%;
+  min-height: var(--wf-control-md);
+  margin: 0;
+  padding: 0 var(--wf-space-3);
+  font-family: var(--wf-font-sans);
+  font-size: var(--wf-text-md);
+  line-height: var(--wf-leading-normal);
+  color: var(--wf-color-text);
+  background: var(--wf-color-bg);
+  border: var(--wf-border-1) solid var(--wf-color-border);
+  border-radius: var(--wf-radius-md);
+  appearance: none;
+}
+.wf-textarea {
+  min-height: 7rem;
+  padding: var(--wf-space-2) var(--wf-space-3);
+  resize: vertical;
+}
+.wf-input::placeholder,
+.wf-textarea::placeholder { color: var(--wf-color-text-secondary); opacity: 1; }
+
+.wf-input:hover,
+.wf-textarea:hover,
+.wf-select:hover { border-color: var(--wf-color-border-strong); }
+
+.wf-input:focus-visible,
+.wf-textarea:focus-visible,
+.wf-select:focus-visible,
+.wf-input:focus,
+.wf-textarea:focus,
+.wf-select:focus,
+.wf-input.is-focus,
+.wf-select.is-focus {
+  border-color: var(--wf-color-border-strong);
+  outline: var(--wf-focus-width) solid var(--wf-color-focus);
+  outline-offset: 0;
+}
+
+/* Error */
+.wf-input[aria-invalid="true"],
+.wf-textarea[aria-invalid="true"],
+.wf-select[aria-invalid="true"],
+.wf-field--error .wf-input,
+.wf-field--error .wf-textarea,
+.wf-field--error .wf-select {
+  border: var(--wf-border-2) solid var(--wf-color-error);
+}
+
+/* Disabled / read-only */
+.wf-input:disabled,
+.wf-textarea:disabled,
+.wf-select:disabled {
+  color: var(--wf-color-text-disabled);
+  background-color: var(--wf-color-bg-subtle);
+  border-color: var(--wf-color-border-disabled);
+  cursor: not-allowed;
+}
+/* Only the label dims; hints stay readable so people learn WHY it's disabled */
+.wf-field--disabled .wf-label { color: var(--wf-color-text-disabled); }
+
+.wf-input[readonly] {
+  background: var(--wf-color-bg-subtle);
+  border-style: dashed;
+}
+
+/* Small */
+.wf-input--sm,
+.wf-select--sm,
+.wf-field--sm .wf-input,
+.wf-field--sm .wf-select {
+  min-height: var(--wf-control-sm);
+  padding: 0 var(--wf-space-2);
+  font-size: var(--wf-text-sm);
+}
+.wf-field--sm .wf-label { font-size: var(--wf-text-sm); }
+.wf-field--sm .wf-hint { margin-bottom: var(--wf-space-1); }
+
+/* Fixed widths, for things like ZIP codes (USWDS-style) */
+.wf-input--2xs { max-width: 4rem; }
+.wf-input--xs  { max-width: 6rem; }
+.wf-input--sm-width { max-width: 10rem; }
+.wf-input--md-width { max-width: 15rem; }
+
+/* ---------- Select ---------- */
+.wf-select {
+  padding-right: var(--wf-space-10);
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%231b1b1b' d='M12 15.4 6 9.4 7.4 8l4.6 4.6L16.6 8 18 9.4z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--wf-space-2) center;
+  background-size: 1.5rem;
+}
+.wf-select--sm,
+.wf-field--sm .wf-select {
+  padding-right: var(--wf-space-8);
+  background-size: 1.25rem;
+}
+.wf-select:disabled { opacity: 1; }
+
+/* ---------- Input with leading / trailing icon ----------
+   <div class="wf-input-group">
+     <span class="wf-icon wf-input-group__icon" aria-hidden="true">mail</span>
+     <input class="wf-input" ...>
+   </div>
+   Add --trailing to put the icon on the right. For a clickable trailing
+   control (clear, show password), use a <button class="wf-input-group__button">. */
+
+.wf-input-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.wf-input-group__icon,
+.wf-input-group__button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--wf-color-text-secondary);
+  pointer-events: none;
+}
+.wf-input-group__icon { left: var(--wf-space-3); }
+.wf-input-group .wf-input { padding-left: calc(var(--wf-space-3) + var(--wf-icon-md) + var(--wf-space-2)); }
+
+.wf-input-group--trailing .wf-input-group__icon { left: auto; right: var(--wf-space-3); }
+.wf-input-group--trailing .wf-input {
+  padding-left: var(--wf-space-3);
+  padding-right: calc(var(--wf-space-3) + var(--wf-icon-md) + var(--wf-space-2));
+}
+
+.wf-input-group__button {
+  right: var(--wf-space-1);
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--wf-control-md) - var(--wf-space-2));
+  height: calc(var(--wf-control-md) - var(--wf-space-2));
+  padding: 0;
+  border: 0;
+  border-radius: var(--wf-radius-sm);
+  background: transparent;
+  color: var(--wf-color-text);
+  cursor: pointer;
+}
+.wf-input-group__button:hover { background: var(--wf-color-bg-muted); }
+
+/* Small input group */
+.wf-field--sm .wf-input-group__icon,
+.wf-input-group--sm .wf-input-group__icon { font-size: var(--wf-icon-sm); left: var(--wf-space-2); }
+.wf-field--sm .wf-input-group .wf-input,
+.wf-input-group--sm .wf-input { padding-left: calc(var(--wf-space-2) + var(--wf-icon-sm) + var(--wf-space-2)); }
+.wf-field--sm .wf-input-group--trailing .wf-input-group__icon,
+.wf-input-group--sm.wf-input-group--trailing .wf-input-group__icon { left: auto; right: var(--wf-space-2); }
+.wf-field--sm .wf-input-group--trailing .wf-input,
+.wf-input-group--sm.wf-input-group--trailing .wf-input {
+  padding-left: var(--wf-space-2);
+  padding-right: calc(var(--wf-space-2) + var(--wf-icon-sm) + var(--wf-space-2));
+}
+
+.wf-input:disabled ~ .wf-input-group__icon,
+.wf-input-group:has(.wf-input:disabled) .wf-input-group__icon { color: var(--wf-color-text-disabled); }
+.wf-field--error .wf-input-group__icon { color: var(--wf-color-error); }
+
+/* ---------- Fieldset / legend (for checkbox, radio, multi-part dates) ---------- */
+
+.wf-fieldset {
+  margin: 0 0 var(--wf-space-6);
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.wf-legend {
+  display: block;
+  margin: 0 0 var(--wf-space-2);
+  padding: 0;
+  font-size: var(--wf-text-md);
+  font-weight: var(--wf-weight-semibold);
+  line-height: var(--wf-leading-snug);
+}
+.wf-fieldset.wf-field--sm .wf-legend { font-size: var(--wf-text-sm); }
+
+/* ---------- Date ----------
+   1) Date picker: native <input type="date" class="wf-input wf-input--date">
+      Zero JS, keyboard + screen-reader support comes from the browser.
+   2) Memorable date: separate Month / Day / Year inputs (USWDS pattern),
+      best for dates people know by heart, like a birthday. */
+
+.wf-input--date {
+  max-width: 12rem;
+  padding-right: var(--wf-space-2);
+}
+.wf-input--date::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  padding: var(--wf-space-1);
+  border-radius: var(--wf-radius-sm);
+}
+.wf-input--date::-webkit-calendar-picker-indicator:hover { background-color: var(--wf-color-bg-muted); }
+.wf-input--date::-webkit-datetime-edit { padding: 0; }
+.wf-input--date.wf-input--sm,
+.wf-field--sm .wf-input--date { max-width: 10rem; }
+
+.wf-memorable-date {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wf-space-4);
+}
+.wf-memorable-date .wf-label { font-weight: var(--wf-weight-regular); }
+.wf-memorable-date__month,
+.wf-memorable-date__day { width: 4rem; }
+.wf-memorable-date__year { width: 6rem; }
+.wf-memorable-date__month--select { width: 10rem; }

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Worker Portal (prototype)</title>
+  <link rel="stylesheet" href="wf/css/wireframe.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main id="main">
+  <div class="app-main__inner">
+    <div class="app-pagehead"><div><h1 id="stub-h">Page</h1><p>This page isn't built in the nav mockup. It's here so every link in the navigation goes somewhere.</p></div></div>
+    <div class="wf-placeholder" style="min-height: 24rem"><span>Page content</span></div>
+  </div>
+</main>
+<script src="app.js"></script>
+<script>
+(function () {
+  var W = window.WPNAV;
+  var s = new URLSearchParams(location.search).get("s") || "";
+  var label = s.replace(/-/g, " ");
+  var all = [];
+  W.NAV.forEach(function (sec) { all = all.concat(sec.items); });
+  all = all.concat(W.TOOLS.map(function (t) { return { key: t.key, label: t.title }; }));
+  all.push({ key: "help", label: "Help & training" }, { key: "support", label: "Pilot support" }, { key: "notifications", label: "Notifications" }, { key: "history", label: "History" });
+  all.forEach(function (it) { if (it.key === s) label = it.label; });
+  label = label.charAt(0).toUpperCase() + label.slice(1);
+  document.getElementById("stub-h").textContent = label;
+  document.title = label + " — Worker Portal (prototype)";
+})();
+</script>
+<script src="wf/js/wireframe.js" defer></script>
+</body>
+</html>

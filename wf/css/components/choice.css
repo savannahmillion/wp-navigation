@@ -1,0 +1,143 @@
+/* ==========================================================================
+   Checkbox & Radio
+   <div class="wf-choice">
+     <input class="wf-choice__input" type="checkbox" id="news" aria-describedby="news-desc">
+     <label class="wf-choice__label" for="news">Email me updates</label>
+     <p class="wf-choice__description" id="news-desc">About once a month.</p>
+   </div>
+
+   Group choices in a <fieldset class="wf-fieldset"> with a .wf-legend.
+   Size: .wf-choice--sm on each choice, or .wf-field--sm on the fieldset.
+   Error: .wf-field--error on the fieldset + .wf-error-message, and
+          aria-invalid="true" on each input.
+   Tile:  .wf-choice--tile adds a bordered, full-width clickable card.
+   Demo-only state class: .is-focus (on the input)
+   ========================================================================== */
+
+.wf-choice {
+  --_box: var(--wf-choice-md);
+  display: grid;
+  grid-template-columns: var(--_box) 1fr;
+  column-gap: var(--wf-space-3);
+  align-items: start;
+  margin: 0 0 var(--wf-space-3);
+  max-width: 36rem;
+}
+.wf-choice:last-child { margin-bottom: 0; }
+
+.wf-choice__input {
+  grid-column: 1;
+  grid-row: 1;
+  /* vertically center the box against the first line of the label */
+  margin: calc((var(--wf-text-md) * var(--wf-leading-normal) - var(--_box)) / 2) 0 0;
+  width: var(--_box);
+  height: var(--_box);
+  appearance: none;
+  background: var(--wf-color-bg) center / 100% no-repeat;
+  border: var(--wf-border-2) solid var(--wf-color-border);
+  border-radius: var(--wf-radius-sm);
+  cursor: pointer;
+  flex: none;
+}
+.wf-choice__input[type="radio"] { border-radius: 50%; }
+
+.wf-choice__label {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: var(--wf-text-md);
+  line-height: var(--wf-leading-normal);
+  cursor: pointer;
+}
+.wf-choice__description {
+  grid-column: 2;
+  margin: var(--wf-space-0-5) 0 0;
+  font-size: var(--wf-text-sm);
+  line-height: var(--wf-leading-normal);
+  color: var(--wf-color-text-secondary);
+}
+
+/* Hover */
+.wf-choice__input:hover,
+.wf-choice:hover .wf-choice__input:not(:disabled) { border-color: var(--wf-color-border-strong); }
+
+/* Checked */
+.wf-choice__input[type="checkbox"]:checked {
+  background-color: var(--wf-color-action);
+  border-color: var(--wf-color-action);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='3' d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+}
+.wf-choice__input[type="checkbox"]:indeterminate {
+  background-color: var(--wf-color-action);
+  border-color: var(--wf-color-action);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='%23fff' stroke-width='3' d='M6 12h12'/%3E%3C/svg%3E");
+}
+.wf-choice__input[type="radio"]:checked {
+  border-color: var(--wf-color-action);
+  background-color: var(--wf-color-action);
+  box-shadow: inset 0 0 0 calc(var(--_box) * 0.2) var(--wf-color-bg);
+}
+
+/* Focus */
+.wf-choice__input:focus-visible,
+.wf-choice__input.is-focus {
+  outline: var(--wf-focus-width) solid var(--wf-color-focus);
+  outline-offset: var(--wf-focus-offset);
+}
+
+/* Error */
+.wf-choice__input[aria-invalid="true"],
+.wf-field--error .wf-choice__input:not(:checked) {
+  border-color: var(--wf-color-error);
+}
+
+/* Disabled */
+.wf-choice__input:disabled {
+  background-color: var(--wf-color-bg-subtle);
+  border-color: var(--wf-color-border-disabled);
+  cursor: not-allowed;
+}
+.wf-choice__input[type="checkbox"]:disabled:checked,
+.wf-choice__input[type="radio"]:disabled:checked {
+  background-color: var(--wf-color-border-disabled);
+  border-color: var(--wf-color-border-disabled);
+}
+.wf-choice__input:disabled ~ .wf-choice__label,
+.wf-choice__input:disabled ~ .wf-choice__description {
+  color: var(--wf-color-text-disabled);
+  cursor: not-allowed;
+}
+
+/* Small */
+.wf-choice--sm,
+.wf-field--sm .wf-choice {
+  --_box: var(--wf-choice-sm);
+  column-gap: var(--wf-space-2);
+  margin-bottom: var(--wf-space-2);
+}
+.wf-choice--sm .wf-choice__input,
+.wf-field--sm .wf-choice__input {
+  margin-top: calc((var(--wf-text-sm) * var(--wf-leading-normal) - var(--_box)) / 2);
+}
+.wf-choice--sm .wf-choice__label,
+.wf-field--sm .wf-choice__label { font-size: var(--wf-text-sm); }
+
+/* Tile */
+.wf-choice--tile {
+  padding: var(--wf-space-3) var(--wf-space-4);
+  border: var(--wf-border-1) solid var(--wf-color-border-subtle);
+  border-radius: var(--wf-radius-md);
+  background: var(--wf-color-bg);
+}
+.wf-choice--tile:has(:checked) {
+  border: var(--wf-border-2) solid var(--wf-color-border-strong);
+  padding: calc(var(--wf-space-3) - 1px) calc(var(--wf-space-4) - 1px);
+  background: var(--wf-color-bg-subtle);
+}
+
+/* Inline group */
+.wf-choice-group--inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wf-space-2) var(--wf-space-6);
+}
+.wf-choice-group--inline .wf-choice { margin: 0; }
