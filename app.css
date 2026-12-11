@@ -24,17 +24,22 @@ body.app {
 }
 .app-chrome-top { flex: none; }
 .app-body {
+  position: relative;            /* overlays and the scrim are positioned inside this, below the header */
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
   grid-template-columns: var(--app-sidebar-w) minmax(0, 1fr);
   transition: grid-template-columns var(--wf-duration) ease;
 }
-body.is-rail .app-body { grid-template-columns: var(--app-rail-w) minmax(0, 1fr); }
+/* The rail TRACK (space reserved for the sidebar) is separate from the rail LOOK (icons only),
+   because at medium widths the sidebar can open over the content while its track stays narrow. */
+body.is-track-rail .app-body { grid-template-columns: var(--app-rail-w) minmax(0, 1fr); }
 body.is-top .app-body { grid-template-columns: minmax(0, 1fr); }
-body.is-top .app-sidebar { display: none; }
+body.is-top .app-sidebar,
+body.is-top .app-scrim { display: none; }
 
 .app-main {
+  grid-column: -2 / -1;          /* always the last column, whether or not the sidebar is in flow */
   min-width: 0;
   overflow: auto;
   padding: var(--wf-space-8) var(--wf-space-10) var(--wf-space-16);
@@ -246,11 +251,34 @@ kbd, .app-kbd {
 /* ---------- Side navigation (DS candidate) ---------- */
 
 .app-sidebar {
+  grid-column: 1;
   display: flex;
   flex-direction: column;
   min-height: 0;
+  overflow: hidden;              /* clip while the width animates, so labels don't reflow mid-animation */
   background: var(--wf-color-bg-subtle);
   border-right: var(--wf-border-1) solid var(--wf-color-border-strong);
+}
+/* Contents keep the full width and get revealed or clipped, rather than squeezed */
+.app-sidebar__scroll,
+.app-sidebar__foot { width: calc(var(--app-sidebar-w) - var(--wf-border-1)); }
+body.is-rail .app-sidebar__scroll,
+body.is-rail .app-sidebar__foot { width: auto; }
+
+/* Dims the page behind the sidebar when it opens over the content (medium and small widths) */
+.app-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 75;
+  background: var(--wf-gray-90);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--wf-duration) ease, visibility 0s linear var(--wf-duration);
+}
+body.is-overlay .app-scrim {
+  opacity: 0.3;
+  visibility: visible;
+  transition: opacity var(--wf-duration) ease;
 }
 .app-sidebar__scroll {
   flex: 1 1 auto;
@@ -402,7 +430,7 @@ body.is-rail .app-snav__link[data-tip]:focus-visible::after {
 }
 /* Tooltips must escape the scrolling column */
 body.is-rail .app-sidebar__scroll { overflow: visible; }
-body.is-rail .app-sidebar { position: relative; z-index: 40; }
+body.is-rail .app-sidebar { overflow: visible; z-index: 40; }
 
 /* ---------- Top-nav layout (the comparison) ---------- */
 
@@ -617,25 +645,59 @@ body.is-shot .app-demo { bottom: var(--wf-space-4); }
 .app-demo .wf-field { margin-bottom: var(--wf-space-4); }
 .app-demo__note { font-size: var(--wf-text-sm); color: var(--wf-color-text-secondary); margin: var(--wf-space-3) 0 0; }
 
-/* ---------- Narrow screens: sidebar becomes an overlay drawer ---------- */
+/* ---------- Responsive ----------
+   Wide   (64em+, 1024px+): sidebar is in the page; your expanded/collapsed choice applies.
+   Medium (40–64em):        sidebar drops to icons automatically. The toggle slides the full
+                            sidebar OVER the content (the page doesn't reflow), with a scrim.
+   Small  (under 40em):     no sidebar showing. The toggle opens it as a drawer.
+   app.js sets is-rail / is-track-rail / is-overlay to match. */
 
-@media (max-width: 56em) {
-  .app-body, body.is-rail .app-body { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 63.99em) {
   .app-sidebar {
-    position: fixed;
-    top: var(--app-header-h);
+    position: absolute;
+    top: 0;
     bottom: 0;
     left: 0;
     z-index: 80;
+    width: var(--app-rail-w);
+    transition: width var(--wf-duration) ease;
+  }
+  body.is-overlay .app-sidebar {
     width: var(--app-sidebar-w);
+    box-shadow: 4px 0 0 0 var(--wf-gray-20);
+  }
+  .app-main { padding-inline: var(--wf-space-8); }
+}
+
+@media (max-width: 39.99em) {
+  .app-body,
+  body.is-track-rail .app-body { grid-template-columns: minmax(0, 1fr); }
+  .app-sidebar {
+    width: var(--app-sidebar-w);
+    max-width: calc(100vw - var(--wf-space-12));
     transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform var(--wf-duration) ease, visibility 0s linear var(--wf-duration);
+  }
+  body.is-overlay .app-sidebar {
+    transform: none;
+    visibility: visible;
     transition: transform var(--wf-duration) ease;
   }
-  body.is-drawer .app-sidebar { transform: none; box-shadow: 4px 0 0 0 var(--wf-gray-20); }
-  .app-brand__text { display: none; }
   .app-main { padding: var(--wf-space-6) var(--wf-space-4) var(--wf-space-12); }
-  .app-header { gap: var(--wf-space-2); grid-template-columns: auto minmax(0, 1fr) auto; }
-  .app-search .wf-search__button-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+}
+
+/* Header: the search stays centered while there's room, then fills the middle */
+@media (max-width: 72em) {
+  .app-header { grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--wf-space-4); }
+}
+@media (max-width: 52em) {
+  .app-brand__text { display: none; }
+  .app-search .wf-search__button-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
   .app-search__kbd { display: none; }
-  .app-header__end .app-iconbtn--opt { display: none; }
+}
+@media (max-width: 39.99em) {
+  .app-header { gap: var(--wf-space-2); padding-inline: var(--wf-space-2); }
+  .app-brand { display: none; }
+  .app-user > summary .wf-menu__chevron { display: none; }
 }

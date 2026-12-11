@@ -156,6 +156,10 @@
   sidebar.id = "app-sidebar";
   sidebar.setAttribute("aria-label", "Main");
   shell.appendChild(sidebar);
+  var scrim = document.createElement("div");
+  scrim.className = "app-scrim";
+  scrim.setAttribute("aria-hidden", "true");
+  shell.appendChild(scrim);
   shell.appendChild(main);
   main.classList.add("app-main");
   main.setAttribute("tabindex", "-1");
@@ -330,12 +334,12 @@
   function render() {
     body.classList.add("app");
     body.classList.toggle("is-top", state.nav === "top");
-    body.classList.toggle("is-rail", state.nav === "side" && state.rail === "collapsed");
     body.classList.toggle("is-shot", state.shot);
     top.innerHTML = bannerHTML() + (state.nav === "side" ? sideHeaderHTML() : topHeaderHTML());
     sidebar.innerHTML = state.nav === "side" ? sidebarHTML() : "";
     demoWrap.innerHTML = demoHTML();
     wireSearch();
+    applyLayout();
     if (state.nav === "top") fitTopNav();
     document.dispatchEvent(new CustomEvent("wpnav:render", { detail: state }));
   }
@@ -348,13 +352,52 @@
     if (focusId) { var el = document.getElementById(focusId); if (el) el.focus(); }
   }
 
+  // ---------------------------------------------------------------- responsive layout
+  // Matches the breakpoints in app.css. Your expanded/collapsed choice only applies at wide widths;
+  // narrower windows drop to icons (medium) or hide the sidebar (small), and the toggle opens it over the page.
+  var mqWide = window.matchMedia("(min-width: 64em)");
+  var mqSmall = window.matchMedia("(max-width: 39.99em)");
+  var overlay = false;
+  function bp() { return mqWide.matches ? "wide" : mqSmall.matches ? "small" : "medium"; }
+  function labelsShowing() { return bp() === "wide" ? state.rail !== "collapsed" : overlay; }
+  function applyLayout() {
+    var side = state.nav === "side", b = bp();
+    if (b === "wide") overlay = false;
+    body.classList.toggle("is-track-rail", side && (b === "medium" || (b === "wide" && state.rail === "collapsed")));
+    body.classList.toggle("is-rail", side && ((b === "wide" && state.rail === "collapsed") || (b === "medium" && !overlay)));
+    body.classList.toggle("is-overlay", side && overlay);
+    var btn = document.getElementById("rail-toggle");
+    if (btn) {
+      var open = labelsShowing();
+      var verb = b === "wide" ? (open ? "Collapse" : "Expand") : (open ? "Close" : "Open");
+      btn.setAttribute("aria-expanded", String(open));
+      btn.title = verb + " navigation ( [ )";
+      btn.innerHTML = icon(open ? "left_panel_close" : "left_panel_open") + '<span class="wf-sr-only">' + verb + " navigation</span>";
+    }
+  }
+  function toggleNav() {
+    if (bp() === "wide") { set("rail", state.rail === "collapsed" ? "expanded" : "collapsed"); return; }
+    overlay = !overlay;
+    applyLayout();
+  }
+  function closeOverlay(refocus) {
+    if (!overlay) return;
+    overlay = false;
+    applyLayout();
+    if (refocus) { var b = document.getElementById("rail-toggle"); if (b) b.focus(); }
+  }
+  function onBreakpoint() { overlay = false; applyLayout(); }
+  [mqWide, mqSmall].forEach(function (mq) {
+    if (mq.addEventListener) mq.addEventListener("change", onBreakpoint); else mq.addListener(onBreakpoint);
+  });
+  scrim.addEventListener("click", function () { closeOverlay(false); });
+
   // ---------------------------------------------------------------- events
   document.addEventListener("click", function (e) {
     var t = e.target.closest ? e.target.closest("button, a") : null;
     if (!t) return;
     if (t.id === "rail-toggle") {
-      if (window.matchMedia("(max-width: 56em)").matches) { body.classList.toggle("is-drawer"); return; }
-      set("rail", state.rail === "collapsed" ? "expanded" : "collapsed");
+      toggleNav();
     } else if (t.id === "tools-toggle") {
       set("toolsOpen", !state.toolsOpen);
     } else if (t.id === "demo-toggle") {
@@ -374,9 +417,10 @@
   document.addEventListener("keydown", function (e) {
     var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
     if (e.ctrlKey && e.shiftKey && (e.key === "D" || e.key === "d")) { e.preventDefault(); set("demoOpen", !state.demoOpen); return; }
+    if (e.key === "Escape" && overlay && !(e.target.closest && e.target.closest(".app-search, .wf-menu"))) { closeOverlay(true); return; }
     if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === "/") { e.preventDefault(); var q = document.getElementById("q"); if (q) q.focus(); }
-    else if (e.key === "[" && state.nav === "side") { e.preventDefault(); set("rail", state.rail === "collapsed" ? "expanded" : "collapsed"); }
+    else if (e.key === "[" && state.nav === "side") { e.preventDefault(); toggleNav(); }
   });
   var rt;
   window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { if (state.nav === "top") fitTopNav(); }, 60); });

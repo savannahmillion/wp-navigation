@@ -41,6 +41,21 @@ Every setting can also go in the URL, which makes screenshots repeatable:
 `?nav=side|top&rail=expanded|collapsed&shot=1`.
 `&q=whit` opens the search with that text already typed in.
 
+## Window sizes
+
+The sidebar adapts the way Gmail and Atlassian do:
+
+- **1024px and wider:** the sidebar is part of the page, and your expanded or
+  collapsed choice applies.
+- **640–1024px:** the sidebar drops to icons automatically. The toggle slides
+  the full sidebar over the page without reflowing it. Click outside it or
+  press Esc to close it.
+- **Under 640px:** the sidebar is hidden, and the toggle opens it as a drawer.
+
+Your expanded or collapsed choice is kept, so it comes back when the window
+gets wide again. The breakpoints are in `app.css` (Responsive) and `app.js`
+(responsive layout) and need to stay in sync.
+
 ## Screenshot recipes (one per argument)
 
 Take these at the same window size, such as 1440×900.
