@@ -4,7 +4,7 @@
      <label class="wf-sr-only" for="q">Search</label>
      <input class="wf-search__input" id="q" type="search" name="q">
      <button class="wf-search__button" type="submit">
-       <span class="wf-icon" aria-hidden="true">search</span>
+       <span class="wf-icon" aria-hidden="true">magnifying-glass</span>
        <span class="wf-search__button-text">Search</span>
      </button>
    </form>

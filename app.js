@@ -13,6 +13,8 @@
   "use strict";
 
   // ---------------------------------------------------------------- data
+  // Phosphor's "x" icon has no ligature (a one-letter name can't be one), so use its codepoint.
+  var ICON_X = "\ue4f6";
   var ROLES = [
     { key: "worker", label: "Eligibility Technician", name: "Eligibility Technician", initials: "ET", org: "El Paso County" },
     { key: "supervisor", label: "Supervisor", name: "Renee Ortiz", initials: "RO", org: "El Paso County" },
@@ -22,49 +24,49 @@
   var RANK = { worker: 0, supervisor: 1, "county-admin": 2, "state-admin": 3 };
 
   var TOOLS = [
-    { key: "representative-income", label: "Representative income", title: "Representative vs. Non-Representative Income", icon: "balance",
+    { key: "representative-income", label: "Representative income", title: "Representative vs. Non-Representative Income", icon: "scales",
       desc: "Check whether pay stubs are a representative example of what the person usually earns." },
-    { key: "pay-frequency", label: "Pay frequency checker", title: "Pay Frequency Checker", icon: "calendar_month",
+    { key: "pay-frequency", label: "Pay frequency checker", title: "Pay Frequency Checker", icon: "calendar-dots",
       desc: "Work out how often an employer pays someone from the dates on their pay stubs." }
   ];
 
   // Sidebar sections. minRole hides an item or section below that role.
   var NAV = [
     { items: [
-      { key: "home", label: "Home", icon: "home", href: "index.html" },
-      { key: "my-work", label: "My work", icon: "inbox", href: "stub.html?s=my-work" }
+      { key: "home", label: "Home", icon: "house", href: "index.html" },
+      { key: "my-work", label: "My work", icon: "tray", href: "stub.html?s=my-work" }
     ] },
     { heading: "Records", items: [
-      { key: "cases", label: "Cases", icon: "folder_shared", href: "cases.html" },
-      { key: "clients", label: "Persons", icon: "group", href: "stub.html?s=clients" },
-      { key: "documents", label: "Documents", icon: "description", href: "stub.html?s=documents" }
+      { key: "cases", label: "Cases", icon: "folder-user", href: "cases.html" },
+      { key: "clients", label: "Persons", icon: "users", href: "stub.html?s=clients" },
+      { key: "documents", label: "Documents", icon: "file-text", href: "stub.html?s=documents" }
     ] },
     { heading: "Pilots", items: [
-      { key: "cbiv", label: "Consent-Based Income Verification", icon: "request_quote", href: "stub.html?s=cbiv" }
+      { key: "cbiv", label: "Consent-Based Income Verification", icon: "invoice", href: "stub.html?s=cbiv" }
     ] },
     { heading: "Reference", items: [
-      { key: "counties", label: "Counties", icon: "map", href: "stub.html?s=counties" },
-      { key: "programs", label: "Programs", icon: "category", href: "stub.html?s=programs" }
+      { key: "counties", label: "Counties", icon: "map-trifold", href: "stub.html?s=counties" },
+      { key: "programs", label: "Programs", icon: "shapes", href: "stub.html?s=programs" }
     ] },
     { heading: "Tools", key: "tools", collapsible: true,
-      rail: { key: "tools", label: "Tools", icon: "build", href: "tools.html" },
-      items: [{ key: "tools", label: "All tools", icon: "apps", href: "tools.html" }].concat(TOOLS.map(function (t) {
+      rail: { key: "tools", label: "Tools", icon: "wrench", href: "tools.html" },
+      items: [{ key: "tools", label: "All tools", icon: "squares-four", href: "tools.html" }].concat(TOOLS.map(function (t) {
         return { key: t.key, label: t.label, icon: t.icon, href: "stub.html?s=" + t.key, concept: t.concept };
       })) },
     { heading: "Team", minRole: "supervisor", items: [
-      { key: "team-workload", label: "Team workload", icon: "groups", href: "stub.html?s=team-workload" },
-      { key: "reports", label: "Reports", icon: "bar_chart", href: "stub.html?s=reports" },
-      { key: "users", label: "Users & roles", icon: "manage_accounts", href: "stub.html?s=users", minRole: "county-admin" }
+      { key: "team-workload", label: "Team workload", icon: "users-three", href: "stub.html?s=team-workload" },
+      { key: "reports", label: "Reports", icon: "chart-bar", href: "stub.html?s=reports" },
+      { key: "users", label: "Users & roles", icon: "user-gear", href: "stub.html?s=users", minRole: "county-admin" }
     ] },
     { heading: "Administration", minRole: "state-admin", items: [
-      { key: "county-setup", label: "County setup", icon: "location_city", href: "stub.html?s=county-setup" },
-      { key: "release-settings", label: "Release settings", icon: "tune", href: "stub.html?s=release-settings" },
-      { key: "system-status", label: "System status", icon: "monitoring", href: "stub.html?s=system-status" }
+      { key: "county-setup", label: "County setup", icon: "buildings", href: "stub.html?s=county-setup" },
+      { key: "release-settings", label: "Release settings", icon: "sliders-horizontal", href: "stub.html?s=release-settings" },
+      { key: "system-status", label: "System status", icon: "pulse", href: "stub.html?s=system-status" }
     ] }
   ];
   var FOOT_NAV = [
-    { key: "help", label: "Help & training", icon: "school", href: "stub.html?s=help" },
-    { key: "support", label: "Support", icon: "support_agent", href: "stub.html?s=support" }
+    { key: "help", label: "Help & training", icon: "graduation-cap", href: "stub.html?s=help" },
+    { key: "support", label: "Support", icon: "headset", href: "stub.html?s=support" }
   ];
 
   // Fictional records, borrowed from wp-prototype's content/.
@@ -169,7 +171,7 @@
 
   function bannerHTML() {
     return '<div class="wf-prototype-banner app-banner" role="region" aria-label="Prototype notice">' +
-      '<div class="wf-prototype-banner__inner">' + icon("construction") +
+      '<div class="wf-prototype-banner__inner">' + icon("barricade") +
       '<p class="wf-prototype-banner__text"><strong>This is a prototype.</strong> All data is fictional, and these designs are not final.</p></div></div>' +
       '<a class="wf-skip-link" href="#main">Skip to main content</a>';
   }
@@ -179,29 +181,29 @@
       return '<div class="app-search" style="width:auto"><form class="wf-search wf-search--sm" role="search" action="cases.html">' +
         '<label class="wf-sr-only" for="q">Search</label>' +
         '<span class="app-search__field"><input class="wf-search__input" id="q" name="q" type="search" placeholder="Search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="q-results" aria-autocomplete="list">' +
-        '<button class="app-search__clear" type="button" hidden>' + icon("close") + '<span class="wf-sr-only">Clear search</span></button>' +
-        '</span><button class="wf-search__button" type="submit">' + icon("search") + '<span class="wf-search__button-text">Search</span></button></form>' +
+        '<button class="app-search__clear" type="button" hidden>' + icon(ICON_X) + '<span class="wf-sr-only">Clear search</span></button>' +
+        '</span><button class="wf-search__button" type="submit">' + icon("magnifying-glass") + '<span class="wf-search__button-text">Search</span></button></form>' +
         '<div class="app-search__results" id="q-results" role="listbox" aria-label="Search suggestions" hidden></div></div>';
     }
     return '<div class="app-search"><form class="wf-search" role="search" action="cases.html">' +
       '<label class="wf-sr-only" for="q">Search persons, cases, documents and IDs</label>' +
       '<span class="app-search__field"><input class="wf-search__input" id="q" name="q" type="search" placeholder="Search persons, cases, documents and IDs" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="q-results" aria-autocomplete="list">' +
       '<kbd class="app-search__kbd" aria-hidden="true">/</kbd>' +
-      '<button class="app-search__clear" type="button" hidden>' + icon("close") + '<span class="wf-sr-only">Clear search</span></button>' +
-      '</span><button class="wf-search__button" type="submit">' + icon("search") + '<span class="wf-search__button-text">Search</span></button></form>' +
+      '<button class="app-search__clear" type="button" hidden>' + icon(ICON_X) + '<span class="wf-sr-only">Clear search</span></button>' +
+      '</span><button class="wf-search__button" type="submit">' + icon("magnifying-glass") + '<span class="wf-search__button-text">Search</span></button></form>' +
       '<div class="app-search__results" id="q-results" role="listbox" aria-label="Search suggestions" hidden></div></div>';
   }
 
   function endActionsHTML() {
     var r = role();
-    return '<a class="app-iconbtn" href="stub.html?s=notifications" title="Notifications">' + icon("notifications") + '<span class="app-iconbtn__dot" aria-hidden="true"></span><span class="wf-sr-only">Notifications, 2 new</span></a>' +
+    return '<a class="app-iconbtn" href="stub.html?s=notifications" title="Notifications">' + icon("bell") + '<span class="app-iconbtn__dot" aria-hidden="true"></span><span class="wf-sr-only">Notifications, 2 new</span></a>' +
       '<details class="wf-menu wf-menu--end app-user"><summary class="wf-button wf-button--outline wf-button--sm" style="border-color:transparent">' +
-      '<span class="app-avatar" aria-hidden="true">' + esc(r.initials) + '</span><span class="wf-sr-only">Account: ' + esc(r.name) + "</span>" + icon("expand_more", "wf-menu__chevron") + "</summary>" +
+      '<span class="app-avatar" aria-hidden="true">' + esc(r.initials) + '</span><span class="wf-sr-only">Account: ' + esc(r.name) + "</span>" + icon("caret-down", "wf-menu__chevron") + "</summary>" +
       '<ul class="wf-menu__list"><li class="app-user__who"><strong>' + esc(r.name) + "</strong>" + esc(r.org) + "</li>" +
-      '<li><a class="wf-menu__item" href="stub.html?s=profile">' + icon("person") + "Profile</a></li>" +
-      '<li><a class="wf-menu__item" href="stub.html?s=settings">' + icon("settings") + "Settings</a></li>" +
+      '<li><a class="wf-menu__item" href="stub.html?s=profile">' + icon("user") + "Profile</a></li>" +
+      '<li><a class="wf-menu__item" href="stub.html?s=settings">' + icon("gear") + "Settings</a></li>" +
       '<li class="wf-menu__divider" aria-hidden="true"></li>' +
-      '<li><a class="wf-menu__item" href="stub.html?s=signed-out">' + icon("logout") + "Sign out</a></li></ul></details>";
+      '<li><a class="wf-menu__item" href="stub.html?s=signed-out">' + icon("sign-out") + "Sign out</a></li></ul></details>";
   }
 
   function brandHTML() {
@@ -212,7 +214,7 @@
     var collapsed = state.rail === "collapsed";
     return '<header class="app-header"><div class="app-header__start">' +
       '<button class="app-iconbtn" id="rail-toggle" type="button" aria-controls="app-sidebar" aria-expanded="' + (!collapsed) + '" title="' + (collapsed ? "Expand" : "Collapse") + ' navigation ( [ )">' +
-      icon(collapsed ? "left_panel_open" : "left_panel_close") + '<span class="wf-sr-only">' + (collapsed ? "Expand" : "Collapse") + " navigation</span></button>" +
+      icon("sidebar-simple") + '<span class="wf-sr-only">' + (collapsed ? "Expand" : "Collapse") + " navigation</span></button>" +
       brandHTML() + "</div>" +
       '<div class="app-header__center">' + searchHTML(false) + "</div>" +
       '<div class="app-header__end">' + endActionsHTML() + "</div></header>";
@@ -222,8 +224,9 @@
     var badge = it.badge ? '<span class="app-snav__badge">' + esc(it.badge) + '<span class="wf-sr-only"> new</span></span>' : "";
     var tag = "";  // Concept tags live on the Tools page; in a 256px sidebar they truncate labels
     var tip = it.label + (it.badge ? " (" + it.badge + ")" : "");
+    var on = it.key === pageKey;
     return '<a class="app-snav__link" href="' + it.href + '"' + cur(it.key) + ' data-tip="' + esc(tip) + '">' +
-      icon(it.icon) + '<span class="app-snav__label">' + esc(it.label) + "</span>" + tag + badge + "</a>";
+      icon(on ? it.icon + "-fill" : it.icon, on ? "wf-icon--filled" : "") + '<span class="app-snav__label">' + esc(it.label) + "</span>" + tag + badge + "</a>";
   }
 
   function sidebarHTML() {
@@ -236,7 +239,7 @@
       var gid = "snav-g" + i;
       if (sec.heading) {
         if (sec.collapsible) {
-          out += '<button type="button" class="app-snav__heading" id="tools-toggle" aria-expanded="' + state.toolsOpen + '" aria-controls="' + gid + '">' + esc(sec.heading) + icon("expand_more") + "</button>";
+          out += '<button type="button" class="app-snav__heading" id="tools-toggle" aria-expanded="' + state.toolsOpen + '" aria-controls="' + gid + '">' + esc(sec.heading) + icon("caret-down") + "</button>";
         } else {
           out += '<h2 class="app-snav__heading" id="' + gid + '-h">' + esc(sec.heading) + "</h2>";
         }
@@ -268,7 +271,7 @@
   function topLinkHTML(it) {
     if (it.menu) {
       var on = it.menu.some(function (m) { return m.key === pageKey; });
-      return '<details class="wf-menu"><summary class="wf-nav__link"' + (on ? ' aria-current="page"' : "") + ">" + esc(it.label) + icon("expand_more", "wf-menu__chevron") + "</summary>" +
+      return '<details class="wf-menu"><summary class="wf-nav__link"' + (on ? ' aria-current="page"' : "") + ">" + esc(it.label) + icon("caret-down", "wf-menu__chevron") + "</summary>" +
         '<ul class="wf-menu__list">' + it.menu.map(function (m) { return '<li><a class="wf-menu__item" href="' + m.href + '"' + cur(m.key) + ">" + icon(m.icon) + esc(m.label) + "</a></li>"; }).join("") + "</ul></details>";
     }
     return '<a class="wf-nav__link" href="' + it.href + '"' + cur(it.key) + ">" + esc(it.label) + (it.badge ? ' <span class="app-snav__badge">' + esc(it.badge) + "</span>" : "") + "</a>";
@@ -278,7 +281,7 @@
     return '<header class="wf-header app-topnav"><div class="app-topnav__inner">' + brandHTML() +
       '<nav class="wf-header__nav" aria-label="Main"><ul class="wf-nav" id="topnav-list">' +
       items.map(function (it, i) { return '<li data-i="' + i + '">' + topLinkHTML(it) + "</li>"; }).join("") +
-      '<li class="app-more" hidden><details class="wf-menu wf-menu--end"><summary class="wf-nav__link">More' + icon("expand_more", "wf-menu__chevron") + '</summary><ul class="wf-menu__list" id="more-list"></ul></details></li>' +
+      '<li class="app-more" hidden><details class="wf-menu wf-menu--end"><summary class="wf-nav__link">More' + icon("caret-down", "wf-menu__chevron") + '</summary><ul class="wf-menu__list" id="more-list"></ul></details></li>' +
       "</ul></nav>" +
       '<div class="wf-header__actions">' + searchHTML(true) + endActionsHTML() + "</div></div></header>";
   }
@@ -304,7 +307,7 @@
     }
     moreList.innerHTML = hidden.map(function (it) {
       var href = it.menu ? "tools.html" : it.href;
-      var ic = it.menu ? "build" : it.icon;
+      var ic = it.menu ? "wrench" : it.icon;
       return '<li><a class="wf-menu__item" href="' + href + '"' + cur(it.key) + ">" + icon(ic) + esc(it.label) + "</a></li>";
     }).join("");
     if (hidden.some(function (it) { return it.key === pageKey || (it.menu && it.menu.some(function (m) { return m.key === pageKey; })); })) {
@@ -314,10 +317,10 @@
 
   function demoHTML() {
     var r = role();
-    return '<button class="app-demo-toggle" id="demo-toggle" type="button" aria-expanded="' + state.demoOpen + '" aria-controls="demo-panel">' + icon("tune") +
+    return '<button class="app-demo-toggle" id="demo-toggle" type="button" aria-expanded="' + state.demoOpen + '" aria-controls="demo-panel">' + icon("sliders-horizontal") +
       "Demo: " + (state.nav === "side" ? "Left sidebar" : "Top nav") + "</button>" +
       '<section class="app-demo" id="demo-panel" aria-labelledby="demo-h"' + (state.demoOpen ? "" : " hidden") + ">" +
-      '<div class="app-demo__head"><h2 id="demo-h">Demo controls</h2><button class="app-iconbtn" type="button" id="demo-close">' + icon("close") + '<span class="wf-sr-only">Close demo controls</span></button></div>' +
+      '<div class="app-demo__head"><h2 id="demo-h">Demo controls</h2><button class="app-iconbtn" type="button" id="demo-close">' + icon(ICON_X) + '<span class="wf-sr-only">Close demo controls</span></button></div>' +
       '<fieldset class="wf-fieldset wf-field--sm"><legend class="wf-legend">Navigation layout</legend>' +
       radio("nav", "side", "Left sidebar + center search") + radio("nav", "top", "Top nav (for comparison)") + "</fieldset>" +
       '<fieldset class="wf-fieldset wf-field--sm"' + (state.nav === "top" ? " disabled" : "") + '><legend class="wf-legend">Sidebar</legend>' +
@@ -372,7 +375,7 @@
       var verb = b === "wide" ? (open ? "Collapse" : "Expand") : (open ? "Close" : "Open");
       btn.setAttribute("aria-expanded", String(open));
       btn.title = verb + " navigation ( [ )";
-      btn.innerHTML = icon(open ? "left_panel_close" : "left_panel_open") + '<span class="wf-sr-only">' + verb + " navigation</span>";
+      btn.innerHTML = icon("sidebar-simple") + '<span class="wf-sr-only">' + verb + " navigation</span>";
     }
   }
   function toggleNav() {
@@ -430,15 +433,15 @@
   Object.keys(CLIENTS).forEach(function (id) {
     var c = CLIENTS[id];
     var cases = CASES.filter(function (k) { return k.members.indexOf(id) > -1; }).map(function (k) { return k.id; });
-    INDEX.push({ type: "Persons", icon: "person", main: c[0], meta: c[1] + " County · CBMS " + c[2] + " · " + id, href: "stub.html?s=clients&id=" + id, hay: [c[0], c[2], id, c[1]].concat(cases).join(" ") });
+    INDEX.push({ type: "Persons", icon: "user", main: c[0], meta: c[1] + " County · CBMS " + c[2] + " · " + id, href: "stub.html?s=clients&id=" + id, hay: [c[0], c[2], id, c[1]].concat(cases).join(" ") });
   });
   CASES.forEach(function (k) {
     var hoh = CLIENTS[k.hoh][0];
-    INDEX.push({ type: "Cases", icon: "folder_shared", main: k.id + " · " + hoh, meta: k.county + " County · " + k.system + " · " + k.programs.join(", "), href: "case.html?id=" + k.id,
+    INDEX.push({ type: "Cases", icon: "folder-user", main: k.id + " · " + hoh, meta: k.county + " County · " + k.system + " · " + k.programs.join(", "), href: "case.html?id=" + k.id,
       hay: [k.id, k.county, k.system].concat(k.members.map(function (m) { return CLIENTS[m][0]; })).join(" ") });
   });
   DOCUMENTS.forEach(function (d) {
-    INDEX.push({ type: "Documents", icon: "description", main: d.title, meta: CLIENTS[d.client][0] + " · " + d.id + " · " + d.date, href: "stub.html?s=documents&id=" + d.id, hay: [d.title, d.id, CLIENTS[d.client][0], d.caseId].join(" ") });
+    INDEX.push({ type: "Documents", icon: "file-text", main: d.title, meta: CLIENTS[d.client][0] + " · " + d.id + " · " + d.date, href: "stub.html?s=documents&id=" + d.id, hay: [d.title, d.id, CLIENTS[d.client][0], d.caseId].join(" ") });
   });
   TOOLS.forEach(function (t) {
     INDEX.push({ type: "Tools", icon: t.icon, main: t.title, meta: t.concept ? "Concept" : "Tool", href: "stub.html?s=" + t.key, hay: t.title + " " + t.label + " tool" });

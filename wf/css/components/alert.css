@@ -49,7 +49,7 @@
    Goes first inside <body>, before the skip link target and header.
    <div class="wf-prototype-banner" role="region" aria-label="Prototype notice">
      <div class="wf-container wf-prototype-banner__inner">
-       <span class="wf-icon" aria-hidden="true">construction</span>
+       <span class="wf-icon" aria-hidden="true">barricade</span>
        <p class="wf-prototype-banner__text"><strong>This is a prototype.</strong>
          All data is fictional, and these designs are not final.</p>
      </div>

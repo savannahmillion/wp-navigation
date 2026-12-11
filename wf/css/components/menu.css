@@ -5,7 +5,7 @@
 
    <details class="wf-menu">
      <summary class="wf-button wf-button--outline">
-       Actions <span class="wf-icon wf-menu__chevron" aria-hidden="true">expand_more</span>
+       Actions <span class="wf-icon wf-menu__chevron" aria-hidden="true">caret-down</span>
      </summary>
      <ul class="wf-menu__list">
        <li><a class="wf-menu__item" href="#">Edit</a></li>

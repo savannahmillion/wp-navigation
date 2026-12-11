@@ -53,12 +53,22 @@
   src: url("../fonts/noto-sans-mono/noto-sans-mono-latin-700-normal.woff2") format("woff2");
 }
 
-/* Material Symbols Outlined (variable: FILL, wght, GRAD, opsz).
-   font-display: block hides the ligature text ("search") until the font loads. */
+/* Phosphor Icons (MIT), Regular + Fill weights, used via ligatures.
+   font-display: block hides the ligature text ("magnifying-glass") until the font loads.
+   Other weights (Thin, Light, Bold) are separate fonts in @phosphor-icons/web
+   whose ligature names carry a suffix (house-light, house-bold), so switching
+   weight means swapping the font file AND renaming every icon in the markup. */
 @font-face {
-  font-family: "Material Symbols Outlined";
+  font-family: "Phosphor";
   font-style: normal;
-  font-weight: 100 700;
+  font-weight: 400;
   font-display: block;
-  src: url("../fonts/material-symbols/material-symbols-outlined.woff2") format("woff2");
+  src: url("../fonts/phosphor/Phosphor.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Phosphor-Fill";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("../fonts/phosphor/Phosphor-Fill.woff2") format("woff2");
 }

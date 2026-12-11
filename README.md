@@ -3,7 +3,7 @@
 A clickable mockup of a navigation pattern for a data-heavy web app: a
 collapsible left sidebar with a large, centered search bar in the header. It
 includes a horizontal top nav for comparison. It's built on the Prototype
-Wireframe Design System (`wf/`, v0.1.1, unchanged), a grayscale,
+Wireframe Design System (`wf/`, v0.2, unchanged), a grayscale,
 mid-fidelity design system, so reviewers react to the structure, not the styling.
 
 All names, records and IDs are fictional.
@@ -81,7 +81,7 @@ Take these at the same window size, such as 1440×900.
 index.html, cases.html, case.html, tools.html, stub.html   pages (each is just a <main>)
 app.js     shell: banner, header, sidebar/top nav, search, demo controls; NAV + TOOLS + data
 app.css    shell styles, all from wf tokens
-wf/        Prototype Wireframe Design System v0.1.1 (vendored, unchanged)
+wf/        Prototype Wireframe Design System v0.2 (vendored, unchanged)
 ```
 
 ## Possible additions to the design system

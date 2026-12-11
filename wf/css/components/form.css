@@ -165,7 +165,7 @@
 
 /* ---------- Input with leading / trailing icon ----------
    <div class="wf-input-group">
-     <span class="wf-icon wf-input-group__icon" aria-hidden="true">mail</span>
+     <span class="wf-icon wf-input-group__icon" aria-hidden="true">envelope-simple</span>
      <input class="wf-input" ...>
    </div>
    Add --trailing to put the icon on the right. For a clickable trailing

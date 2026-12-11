@@ -119,8 +119,10 @@
   outline-offset: var(--wf-focus-offset);
 }
 
-/* ---------- Icons (Material Symbols Outlined, ligatures) ----------
-   <span class="wf-icon" aria-hidden="true">search</span>
+/* ---------- Icons (Phosphor, ligatures) ----------
+   <span class="wf-icon" aria-hidden="true">magnifying-glass</span>
+   Names: phosphoricons.com (kebab-case). Filled style:
+   <span class="wf-icon wf-icon--filled" aria-hidden="true">house-fill</span>
    Decorative icons get aria-hidden="true". Meaningful icons need
    a text alternative next to them (visible or .wf-sr-only). */
 
@@ -141,13 +143,15 @@
   height: 1em;
   overflow: hidden;
   font-feature-settings: "liga";
+  font-variant-ligatures: discretionary-ligatures;
   -webkit-font-smoothing: antialiased;
-  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+  -moz-osx-font-smoothing: grayscale;
+  speak: never;
   user-select: none;
 }
-.wf-icon--sm { font-size: var(--wf-icon-sm); font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 20; }
-.wf-icon--lg { font-size: var(--wf-icon-lg); font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 40; }
-.wf-icon--filled { font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24; }
+.wf-icon--sm { font-size: var(--wf-icon-sm); }
+.wf-icon--lg { font-size: var(--wf-icon-lg); }
+.wf-icon--filled { font-family: var(--wf-font-icon-fill); }
 
 /* ---------- Layout & utilities ---------- */
 
