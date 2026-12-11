@@ -1,12 +1,12 @@
-# Worker Portal nav pitch: left sidebar + center search
+# Navigation pattern mockup: left sidebar + center search
 
-A clickable mockup for pitching a collapsible left sidebar with a large, centered
-header search for the CoBEES Worker Portal. The alternative is a horizontal
-row of links at the top. It's built on the Prototype Wireframe Design System
-(`wf/`, a copy of `~/Sites/prototype-wireframe-ds` at v0.1.1, unchanged), so
-reviewers react to the structure, not the styling.
+A clickable mockup of a navigation pattern for a data-heavy web app: a
+collapsible left sidebar with a large, centered search bar in the header. It
+includes a horizontal top nav for comparison. It's built on the Prototype
+Wireframe Design System (`wf/`, v0.1.1, unchanged), a grayscale,
+mid-fidelity design system, so reviewers react to the structure, not the styling.
 
-All data is fictional and comes from `wp-prototype/content/`.
+All names, records and IDs are fictional.
 
 ## Run it
 
@@ -30,9 +30,9 @@ The button is hidden for now. **Ctrl+Shift+D** opens them:
   The top nav really does overflow: whatever doesn't fit at the current
   window width moves into **More**.
 - **Sidebar:** expanded or collapsed. You can also press **[**.
-- The user is always an Eligibility Technician (ET) for now. Other roles
-  (Supervisor, County Administrator, State Admin) are still in `ROLES` and `NAV`
-  in `app.js` but switched off.
+- The signed-in user has a single fixed role for now. Other roles are still
+  in `ROLES` and `NAV` in `app.js` but switched off. Higher roles add more
+  sidebar sections.
 - **Screenshot mode:** hides the prototype banner and the demo button.
 
 Shortcuts: **/** focuses search, **[** collapses the sidebar.
@@ -63,7 +63,7 @@ Take these at the same window size, such as 1440×900.
 1. **Room to grow.** Compare `index.html?nav=side&shot=1` (everything fits,
    with space left below) with `index.html?nav=top&shot=1` (items spill into More).
 2. **Room for a big search bar.** Use `case.html?id=X5F1JV&nav=side&shot=1&q=whit`,
-   which shows grouped results by name, case ID, CBMS ID and document. Compare it
+   which shows results grouped by type and matched by name or ID. Compare it
    with the squeezed search in `cases.html?nav=top&shot=1`.
 3. **A familiar pattern.** Any sidebar screen. Pair it in the doc with
    screenshots of Google Workspace, Atlassian and Tailwind Catalyst.
@@ -73,9 +73,7 @@ Take these at the same window size, such as 1440×900.
    gets about 180px wider.
 5. **Flexible while the hierarchy is undecided.** Reorder or add items in `NAV`
    or `TOOLS` in `app.js`. It's a one-line change, and sections can be renamed
-   or regrouped without redesigning the header. For contrast, wp-prototype's
-   top nav is currently empty: `build.js` notes that Counties and Tools were
-   taken out of the header.
+   or regrouped without redesigning the header.
 
 ## Files
 
