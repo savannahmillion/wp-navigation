@@ -11,6 +11,7 @@
   --app-sidebar-w: 16rem;        /* 256 expanded */
   --app-rail-w: 4.5rem;          /* 72 collapsed */
   --app-search-w: 42rem;
+  --app-subnav-w: 15rem;        /* case sections column, work case option 2 */
 }
 
 /* ---------- App frame: fixed viewport, content scrolls (like app suites) ---------- */
@@ -42,12 +43,14 @@ body.is-top .app-scrim { display: none; }
   grid-column: -2 / -1;          /* always the last column, whether or not the sidebar is in flow */
   min-width: 0;
   overflow: auto;
-  padding: var(--wf-space-8) var(--wf-space-10) var(--wf-space-16);
+  --app-main-pt: var(--wf-space-8);
+  --app-main-px: var(--wf-space-10);
+  padding: var(--app-main-pt) var(--app-main-px) var(--wf-space-16);
 }
 .app-main__inner { max-width: none; }
 
-/* State switcher button is hidden for now; Ctrl+Shift+D still opens the controls */
-.app-demo-toggle { display: none !important; }
+/* Markup that only shows in a state: data-state="bem1" (space-separate several) */
+body:not(.state-bem1) [data-state~="bem1"] { display: none !important; }
 
 /* Screenshot mode hides the banner and the demo button */
 body.is-shot .app-banner,
@@ -344,12 +347,14 @@ button.app-snav__heading:hover { background: var(--wf-color-bg-muted); color: va
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
-.app-snav__link[aria-current="page"] {
+.app-snav__link[aria-current="page"],
+.app-snav__link[aria-current="true"] {
   background: var(--wf-color-bg);
   font-weight: var(--wf-weight-bold);
   box-shadow: inset 0 0 0 var(--wf-border-1) var(--wf-color-border-strong);
 }
-.app-snav__link[aria-current="page"]::before {
+.app-snav__link[aria-current="page"]::before,
+.app-snav__link[aria-current="true"]::before {
   content: "";
   position: absolute;
   left: calc(var(--wf-space-2) * -1);
@@ -388,17 +393,17 @@ button.app-snav__heading:hover { background: var(--wf-color-bg-muted); color: va
 /* ---------- Collapsed rail ---------- */
 
 body.is-rail .app-sidebar__scroll { padding-inline: var(--wf-space-3); }
-body.is-rail .app-snav__heading { display: none; }
-body.is-rail .app-snav__group[hidden] { display: block; }
-body.is-rail .app-snav__group--tools { display: none; }
-body.is-rail .app-snav__rail-only { display: block; }
-body.is-rail .app-snav__link { justify-content: center; padding: 0; gap: 0; }
-body.is-rail .app-snav__label {
+body.is-rail .app-sidebar .app-snav__heading { display: none; }
+body.is-rail .app-sidebar .app-snav__group[hidden] { display: block; }
+body.is-rail .app-sidebar .app-snav__group--tools { display: none; }
+body.is-rail .app-sidebar .app-snav__rail-only { display: block; }
+body.is-rail .app-sidebar .app-snav__link { justify-content: center; padding: 0; gap: 0; }
+body.is-rail .app-sidebar .app-snav__label {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
   clip: rect(0, 0, 0, 0); white-space: nowrap;
 }
-body.is-rail .app-snav__link .app-tag { display: none; }
-body.is-rail .app-snav__badge {
+body.is-rail .app-sidebar .app-snav__link .app-tag { display: none; }
+body.is-rail .app-sidebar .app-snav__badge {
   position: absolute;
   top: 0.25rem;
   right: 0.125rem;
@@ -407,11 +412,12 @@ body.is-rail .app-snav__badge {
   font-size: 0.75rem;   /* rail badge only; the count is also in the tooltip and label */
   line-height: 1.125rem;
 }
-body.is-rail .app-snav__link[aria-current="page"]::before { left: calc(var(--wf-space-3) * -1); }
+body.is-rail .app-sidebar .app-snav__link[aria-current="page"]::before,
+body.is-rail .app-sidebar .app-snav__link[aria-current="true"]::before { left: calc(var(--wf-space-3) * -1); }
 
 /* Tooltip for rail items (DS candidate). Shows on hover and keyboard focus. */
-body.is-rail .app-snav__link[data-tip]:hover::after,
-body.is-rail .app-snav__link[data-tip]:focus-visible::after {
+body.is-rail .app-sidebar .app-snav__link[data-tip]:hover::after,
+body.is-rail .app-sidebar .app-snav__link[data-tip]:focus-visible::after {
   content: attr(data-tip);
   position: absolute;
   left: calc(100% + var(--wf-space-3));
@@ -461,7 +467,7 @@ body.is-rail .app-sidebar { overflow: visible; z-index: 40; }
 .app-pagehead {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: flex-start;   /* page actions line up with the title */
   justify-content: space-between;
   gap: var(--wf-space-4);
   margin-bottom: var(--wf-space-6);
@@ -618,6 +624,8 @@ body.is-rail .app-sidebar { overflow: visible; z-index: 40; }
   opacity: 0.85;
 }
 .app-demo-toggle:hover { opacity: 1; }
+/* Tinted when a state is on, so screenshots never get mistaken for the default */
+.app-demo-toggle.is-changed { opacity: 1; background: var(--wf-color-bg-inverse); color: var(--wf-color-text-inverse); border-color: var(--wf-color-bg-inverse); }
 .app-demo-toggle .wf-icon { font-size: var(--wf-icon-sm); }
 
 .app-demo {
@@ -644,6 +652,85 @@ body.is-shot .app-demo { bottom: var(--wf-space-4); }
 .app-demo .wf-field { margin-bottom: var(--wf-space-4); }
 .app-demo__note { font-size: var(--wf-text-sm); color: var(--wf-color-text-secondary); margin: var(--wf-space-3) 0 0; }
 
+/* ---------- Work case (BEM entry 1) ----------
+   Three navigation options, picked in the state switcher:
+   1 swap:  the sidebar's contents become the case sections
+   2 rail:  global nav forced to icons + a second column of case sections (.app-subnav)
+   3 focus: no sidebar; the section list lives inside the page (.work__toc) */
+
+/* Status marks on section links */
+.app-worknav__status { flex: none; display: inline-flex; margin-left: auto; color: var(--wf-color-text-secondary); }
+.app-worknav__status .wf-icon { font-size: var(--wf-icon-sm); }
+.app-worknav__status--done { color: var(--wf-color-text); }
+body.is-rail .app-sidebar .app-worknav__status { display: none; }
+
+/* Option 2: second column */
+.app-subnav {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--wf-color-bg);
+  border-right: var(--wf-border-1) solid var(--wf-color-border-strong);
+}
+.app-subnav[hidden] { display: none; }
+.app-subnav__head {
+  flex: none;
+  padding: var(--wf-space-4) var(--wf-space-5) var(--wf-space-3);
+  border-bottom: var(--wf-border-1) solid var(--wf-color-border-subtle);
+}
+.app-subnav__head p { margin: 0; }
+.app-subnav__title { font-size: var(--wf-text-xl); font-weight: var(--wf-weight-bold); line-height: var(--wf-leading-tight); }
+.app-subnav__meta { font-size: var(--wf-text-sm); color: var(--wf-color-text-secondary); }
+.app-subnav__scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: var(--wf-space-3) var(--wf-space-2); }
+body.is-subnav.is-track-rail .app-body,
+body.is-subnav .app-body { grid-template-columns: var(--app-rail-w) var(--app-subnav-w) minmax(0, 1fr); }
+
+/* Option 2 on wide screens: the global nav keeps the rail track but opens over the page, like medium widths */
+body.is-force-rail .app-sidebar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 80;
+  width: var(--app-rail-w);
+  transition: width var(--wf-duration) ease;
+}
+body.is-force-rail.is-overlay .app-sidebar { width: var(--app-sidebar-w); box-shadow: 4px 0 0 0 var(--wf-gray-20); }
+
+/* Option 3: focus mode */
+body.is-focus .app-sidebar,
+body.is-focus .app-subnav,
+body.is-focus .app-scrim,
+body.is-focus #rail-toggle { display: none; }
+body.is-focus .app-body { grid-template-columns: minmax(0, 1fr); }
+
+/* The work page: sticky header, optional in-page section list, long scrolling sections */
+@media (prefers-reduced-motion: no-preference) { body.is-work .app-main { scroll-behavior: smooth; } }
+.work-head {
+  position: sticky;
+  top: calc(var(--app-main-pt) * -1);   /* sticky offsets are measured inside the scroll container's padding */
+  z-index: 20;
+  margin: calc(var(--app-main-pt) * -1) calc(var(--app-main-px) * -1) var(--wf-space-6);
+  padding: var(--wf-space-4) var(--app-main-px);
+  background: var(--wf-color-bg);
+  border-bottom: var(--wf-border-1) solid var(--wf-color-border-strong);
+}
+.work-head .app-pagehead { margin-bottom: 0; }
+.work-head h1 { font-size: var(--wf-text-2xl); }
+.work { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wf-space-8); align-items: start; }
+.work__toc { display: none; }
+body.is-focus .work { grid-template-columns: 15rem minmax(0, 1fr); }
+body.is-focus .work__toc {
+  display: block;
+  position: sticky;
+  top: calc(var(--work-head-h, 8rem) - var(--app-main-pt) + var(--wf-space-4));
+}
+.work__toc .wf-overline { margin: 0 0 var(--wf-space-2); padding-inline: var(--wf-space-3); }
+.work__section { scroll-margin-top: calc(var(--work-head-h, 8rem) + var(--wf-space-4)); margin-bottom: var(--wf-space-10); }
+.work__section-head { display: flex; align-items: center; gap: var(--wf-space-3); margin-bottom: var(--wf-space-3); }
+.work__section-head h2 { margin: 0; font-size: var(--wf-text-xl); }
+
 /* ---------- Responsive ----------
    Wide   (64em+, 1024px+): sidebar is in the page; your expanded/collapsed choice applies.
    Medium (40–64em):        sidebar drops to icons automatically. The toggle slides the full
@@ -665,12 +752,19 @@ body.is-shot .app-demo { bottom: var(--wf-space-4); }
     width: var(--app-sidebar-w);
     box-shadow: 4px 0 0 0 var(--wf-gray-20);
   }
-  .app-main { padding-inline: var(--wf-space-8); }
+  .app-main { --app-main-px: var(--wf-space-8); }
 }
 
 @media (max-width: 39.99em) {
   .app-body,
   body.is-track-rail .app-body { grid-template-columns: minmax(0, 1fr); }
+  /* Option 2 has no room for a second column here, so the case sections move into the page */
+  body.is-subnav .app-body,
+  body.is-subnav.is-track-rail .app-body { grid-template-columns: minmax(0, 1fr); }
+  .app-subnav { display: none !important; }
+  body.is-subnav .work__toc,
+  body.is-focus .work__toc { display: block; position: static; }
+  body.is-focus .work { grid-template-columns: minmax(0, 1fr); }
   .app-sidebar {
     width: var(--app-sidebar-w);
     max-width: calc(100vw - var(--wf-space-12));
@@ -683,7 +777,7 @@ body.is-shot .app-demo { bottom: var(--wf-space-4); }
     visibility: visible;
     transition: transform var(--wf-duration) ease;
   }
-  .app-main { padding: var(--wf-space-6) var(--wf-space-4) var(--wf-space-12); }
+  .app-main { --app-main-pt: var(--wf-space-6); --app-main-px: var(--wf-space-4); padding-bottom: var(--wf-space-12); }
 }
 
 /* Header: the search stays centered while there's room, then fills the middle */

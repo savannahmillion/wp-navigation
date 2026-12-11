@@ -23,7 +23,7 @@
   var all = [];
   W.NAV.forEach(function (sec) { all = all.concat(sec.items); });
   all = all.concat(W.TOOLS.map(function (t) { return { key: t.key, label: t.title }; }));
-  all.push({ key: "help", label: "Help & training" }, { key: "support", label: "Support" }, { key: "notifications", label: "Notifications" }, { key: "history", label: "History" });
+  all.push({ key: "help", label: "Help & training" }, { key: "support", label: "Support" }, { key: "notifications", label: "Notifications" }, { key: "history", label: "History" }, { key: "work-case", label: "Work case" });
   all.forEach(function (it) { if (it.key === s) label = it.label; });
   label = label.charAt(0).toUpperCase() + label.slice(1);
   document.getElementById("stub-h").textContent = label;

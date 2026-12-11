@@ -6,7 +6,8 @@
 
    State (also settable by URL, so screenshots are reproducible):
      ?nav=side|top   ?rail=expanded|collapsed   ?role=worker|supervisor|county-admin|state-admin
-     ?shot=1 (screenshot mode: no banner, no demo button)
+     ?shot=1 (screenshot mode: no banner, no state switcher button)
+     ?bem1=1|0 (BEM entry 1 state)
    Shortcuts: /  focus search · [  collapse/expand sidebar · Ctrl+Shift+D demo controls
    ========================================================================== */
 (function () {
@@ -102,7 +103,24 @@
     { id: "D0008", title: "Birth certificate", client: "C0004", caseId: "M9C3LD", date: "Sep 5, 2023" }
   ];
 
-  window.WPNAV = { ROLES: ROLES, TOOLS: TOOLS, NAV: NAV, CLIENTS: CLIENTS, CASES: CASES, DOCUMENTS: DOCUMENTS, esc: esc, caseById: caseById };
+  // Work case sections, organized by category. Names and statuses are placeholders until the
+  // person-vs-category decision is made.
+  var WORK_SECTIONS = [
+    { id: "household", label: "Household", icon: "users-three", status: "done", h: 14 },
+    { id: "contact", label: "Contact & address", icon: "address-book", status: "done", h: 10 },
+    { id: "income", label: "Income", icon: "currency-dollar", status: "progress", h: 28 },
+    { id: "expenses", label: "Expenses", icon: "receipt", status: "todo", h: 20 },
+    { id: "resources", label: "Resources", icon: "piggy-bank", status: "todo", h: 16 },
+    { id: "eligibility", label: "Eligibility", icon: "scales", status: "todo", h: 18 },
+    { id: "review", label: "Review & submit", icon: "paper-plane-tilt", status: "todo", h: 12 }
+  ];
+  var STATUS = {
+    done: { icon: "check-circle-fill", filled: true, label: "Done" },
+    progress: { icon: "circle-half", label: "In progress" },
+    todo: { icon: "circle", label: "Not started" }
+  };
+
+  window.WPNAV = { WORK_SECTIONS: WORK_SECTIONS, ROLES: ROLES, TOOLS: TOOLS, NAV: NAV, CLIENTS: CLIENTS, CASES: CASES, DOCUMENTS: DOCUMENTS, esc: esc, caseById: caseById };
 
   // ---------------------------------------------------------------- state
   var store = {
@@ -131,6 +149,7 @@
   var body = document.body;
   var main = document.getElementById("main");
   var pageKey = body.getAttribute("data-page") || params.get("s") || "";
+  var isWork = pageKey === "work-case";
 
   // ---------------------------------------------------------------- helpers
   function esc(s) {
@@ -158,6 +177,12 @@
   sidebar.id = "app-sidebar";
   sidebar.setAttribute("aria-label", "Main");
   shell.appendChild(sidebar);
+  // Second column for option 2 of work case navigation: case sections beside the icon rail
+  var subnav = document.createElement("nav");
+  subnav.className = "app-subnav";
+  subnav.setAttribute("aria-label", "Case sections");
+  subnav.hidden = true;
+  shell.appendChild(subnav);
   var scrim = document.createElement("div");
   scrim.className = "app-scrim";
   scrim.setAttribute("aria-hidden", "true");
@@ -229,7 +254,85 @@
       icon(on ? it.icon + "-fill" : it.icon, on ? "wf-icon--filled" : "") + '<span class="app-snav__label">' + esc(it.label) + "</span>" + tag + badge + "</a>";
   }
 
+  // ---------------------------------------------------------------- work case
+  function workCase() { return caseById(params.get("id")) || caseById("X5F1JV"); }
+  function workMode() { return isWork ? state.worknav : ""; }
+  function sectionLinkHTML(sx) {
+    var st = STATUS[sx.status];
+    return '<a class="app-snav__link" href="#sec-' + sx.id + '" data-section="sec-' + sx.id + '" data-tip="' + esc(sx.label + " · " + st.label) + '">' +
+      icon(sx.icon) + '<span class="app-snav__label">' + esc(sx.label) + "</span>" +
+      '<span class="app-worknav__status app-worknav__status--' + sx.status + '">' + icon(st.icon, st.filled ? "wf-icon--filled" : "") +
+      '<span class="wf-sr-only">, ' + st.label + "</span></span></a>";
+  }
+  function sectionsListHTML() {
+    return '<ul class="app-snav">' + WORK_SECTIONS.map(function (sx) { return "<li>" + sectionLinkHTML(sx) + "</li>"; }).join("") + "</ul>";
+  }
+  function footNavHTML() {
+    return '<div class="app-sidebar__foot"><ul class="app-snav">' + FOOT_NAV.map(function (it) { return "<li>" + linkHTML(it) + "</li>"; }).join("") + "</ul></div>";
+  }
+  // Option 1: the sidebar's contents swap to the case's sections
+  function swapSidebarHTML() {
+    var c = workCase();
+    return '<div class="app-sidebar__scroll"><ul class="app-snav">' +
+      '<li class="app-snav__section"><ul class="app-snav"><li>' + linkHTML({ key: "back", label: "Back to case " + c.id, icon: "arrow-left", href: "case.html?id=" + c.id }) + "</li></ul></li>" +
+      '<li class="app-snav__section"><h2 class="app-snav__heading" id="swap-h">Work case ' + c.id + "</h2>" + sectionsListHTML() + "</li>" +
+      "</ul></div>" + footNavHTML();
+  }
+  // Option 2: a second column beside the global icon rail
+  function subnavHTML() {
+    var c = workCase();
+    return '<div class="app-subnav__head"><p class="wf-overline">Working case</p><p class="app-subnav__title">' + c.id + "</p>" +
+      '<p class="app-subnav__meta">' + esc(CLIENTS[c.hoh][0]) + " household</p></div>" +
+      '<div class="app-subnav__scroll">' + sectionsListHTML() + "</div>";
+  }
+  // Builds the long scrolling work page. Runs once; the in-page section list (option 3, and option 2 on small screens) lives here.
+  function buildWorkPage() {
+    var c = workCase(), name = CLIENTS[c.hoh][0];
+    document.title = "Work case " + c.id + " — Worker Portal (prototype)";
+    document.getElementById("work-head").innerHTML =
+      '<ol class="app-crumbs"><li><a href="cases.html">Cases</a></li><li><a href="case.html?id=' + c.id + '">Case ' + c.id + '</a></li><li aria-current="page">Work case</li></ol>' +
+      '<div class="app-pagehead"><div><h1>Work case ' + c.id + "</h1><p>" + esc(name) + " household · " + esc(c.county) + " County · " + c.programs.join(", ") + "</p></div>" +
+      '<div class="wf-cluster"><a class="wf-button wf-button--outline" href="case.html?id=' + c.id + '">' + icon("sign-out") + "Exit</a>" +
+      '<button class="wf-button" type="button">Save</button></div></div>';
+    document.getElementById("work-toc").innerHTML = '<p class="wf-overline">Sections</p>' + sectionsListHTML();
+    document.getElementById("work-content").innerHTML = WORK_SECTIONS.map(function (sx) {
+      var st = STATUS[sx.status];
+      return '<section class="work__section" id="sec-' + sx.id + '" data-work-section aria-labelledby="sec-' + sx.id + '-h">' +
+        '<div class="work__section-head"><h2 id="sec-' + sx.id + '-h">' + esc(sx.label) + '</h2><span class="app-pill">' + st.label + "</span></div>" +
+        '<div class="wf-placeholder" style="min-height:' + sx.h + 'rem"><span>' + esc(sx.label) + " for everyone on the case</span></div></section>";
+    }).join("");
+    var head = document.getElementById("work-head");
+    function measure() { main.style.setProperty("--work-head-h", head.offsetHeight + "px"); }
+    measure();
+    if (window.ResizeObserver) new ResizeObserver(measure).observe(head);
+    var spyT;
+    main.addEventListener("scroll", function () { clearTimeout(spyT); spyT = setTimeout(spy, 30); });
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("[data-section]");
+      if (a) { markSection(a.getAttribute("data-section")); setTimeout(function () { lockSpy = false; }, 900); lockSpy = true; }
+    });
+  }
+  var currentSection = null, lockSpy = false;
+  function markSection(id) {
+    currentSection = id;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-section]"), function (a) {
+      if (a.getAttribute("data-section") === id) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+    });
+  }
+  // Highlights the section whose heading has scrolled under the sticky work header
+  function spy() {
+    if (lockSpy) return;
+    var secs = main.querySelectorAll("[data-work-section]");
+    if (!secs.length) return;
+    var line = main.getBoundingClientRect().top + (parseFloat(getComputedStyle(main).getPropertyValue("--work-head-h")) || 0) + 48;
+    var id = secs[0].id;
+    Array.prototype.forEach.call(secs, function (s) { if (s.getBoundingClientRect().top <= line) id = s.id; });
+    if (main.scrollTop + main.clientHeight >= main.scrollHeight - 4) id = secs[secs.length - 1].id;
+    if (id !== currentSection) markSection(id);
+  }
+
   function sidebarHTML() {
+    if (workMode() === "swap") return swapSidebarHTML();
     var out = '<div class="app-sidebar__scroll"><ul class="app-snav">';
     NAV.forEach(function (sec, i) {
       if (!allowed(sec)) return;
@@ -315,31 +418,56 @@
     }
   }
 
-  function demoHTML() {
-    var r = role();
-    return '<button class="app-demo-toggle" id="demo-toggle" type="button" aria-expanded="' + state.demoOpen + '" aria-controls="demo-panel">' + icon("sliders-horizontal") +
-      "Demo: " + (state.nav === "side" ? "Left sidebar" : "Top nav") + "</button>" +
-      '<section class="app-demo" id="demo-panel" aria-labelledby="demo-h"' + (state.demoOpen ? "" : " hidden") + ">" +
-      '<div class="app-demo__head"><h2 id="demo-h">Demo controls</h2><button class="app-iconbtn" type="button" id="demo-close">' + icon(ICON_X) + '<span class="wf-sr-only">Close demo controls</span></button></div>' +
-      '<fieldset class="wf-fieldset wf-field--sm"><legend class="wf-legend">Navigation layout</legend>' +
-      radio("nav", "side", "Left sidebar + center search") + radio("nav", "top", "Top nav (for comparison)") + "</fieldset>" +
-      '<fieldset class="wf-fieldset wf-field--sm"' + (state.nav === "top" ? " disabled" : "") + '><legend class="wf-legend">Sidebar</legend>' +
-      radio("rail", "expanded", "Expanded") + radio("rail", "collapsed", "Collapsed") + "</fieldset>" +
-      '<div class="wf-choice wf-choice--sm"><input class="wf-choice__input" type="checkbox" id="demo-shot"' + (state.shot ? " checked" : "") + ' aria-describedby="demo-shot-d">' +
-      '<label class="wf-choice__label" for="demo-shot">Screenshot mode</label><p class="wf-choice__description" id="demo-shot-d">Hides the prototype banner.</p></div>' +
-      '<p class="app-demo__note">Shortcuts: <kbd>/</kbd> search · <kbd>[</kbd> collapse sidebar · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> these controls</p></section>';
-  }
+  // ---------------------------------------------------------------- state switcher
+  // Feature states to try out. Each one is a checkbox, a body class (state-<key>) and a URL param (?<key>=1).
+  // Mark markup that only shows in a state with data-state="<key>" (see app.css).
+  var STATES = [
+    { key: "bem1", label: "BEM entry 1", desc: "Case pages get a Work case button, which opens a long work page split into sections." }
+  ];
+  var WORKNAV = [
+    { key: "swap", label: "1. Sidebar swaps to case sections" },
+    { key: "rail", label: "2. Icon rail + case sections column" },
+    { key: "focus", label: "3. Focus mode (no sidebar)" }
+  ];
+  state.worknav = pick("worknav", ["swap", "rail", "focus"], "rail");
+  STATES.forEach(function (st) {
+    if (params.has(st.key)) store.set("state." + st.key, params.get(st.key) !== "0" ? "1" : "0");
+    state[st.key] = store.get("state." + st.key) === "1";
+  });
   function radio(name, val, label) {
     var id = "demo-" + name + "-" + val;
     return '<div class="wf-choice wf-choice--sm"><input class="wf-choice__input" type="radio" name="demo-' + name + '" id="' + id + '" value="' + val + '"' + (state[name] === val ? " checked" : "") + '><label class="wf-choice__label" for="' + id + '">' + label + "</label></div>";
+  }
+  function demoHTML() {
+    var on = STATES.filter(function (st) { return state[st.key]; });
+    return '<button class="app-demo-toggle' + (on.length ? " is-changed" : "") + '" id="demo-toggle" type="button" aria-expanded="' + state.demoOpen + '" aria-controls="demo-panel">' + icon("sliders-horizontal") +
+      "State: " + (on.length ? esc(on.map(function (st) { return st.label; }).join(", ")) + (state.bem1 ? " · Nav " + (WORKNAV.map(function (w) { return w.key; }).indexOf(state.worknav) + 1) : "") : "Default") + "</button>" +
+      '<section class="app-demo" id="demo-panel" aria-labelledby="demo-h"' + (state.demoOpen ? "" : " hidden") + ">" +
+      '<div class="app-demo__head"><h2 id="demo-h">State switcher</h2><button class="app-iconbtn" type="button" id="demo-close">' + icon(ICON_X) + '<span class="wf-sr-only">Close state switcher</span></button></div>' +
+      STATES.map(function (st) {
+        var id = "demo-state-" + st.key;
+        return '<div class="wf-choice wf-choice--sm"><input class="wf-choice__input" type="checkbox" id="' + id + '" data-state-key="' + st.key + '"' + (state[st.key] ? " checked" : "") + ' aria-describedby="' + id + '-d">' +
+          '<label class="wf-choice__label" for="' + id + '">' + esc(st.label) + '</label><p class="wf-choice__description" id="' + id + '-d">' + esc(st.desc) + "</p></div>";
+      }).join("") +
+      '<fieldset class="wf-fieldset wf-field--sm app-demo__sub"' + (state.bem1 ? "" : " disabled") + '><legend class="wf-legend">Work case navigation</legend>' +
+      WORKNAV.map(function (w) { return radio("worknav", w.key, w.label); }).join("") + "</fieldset>" +
+      '<p class="app-demo__note"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> opens and closes this panel.</p></section>';
   }
 
   function render() {
     body.classList.add("app");
     body.classList.toggle("is-top", state.nav === "top");
     body.classList.toggle("is-shot", state.shot);
+    STATES.forEach(function (st) { body.classList.toggle("state-" + st.key, !!state[st.key]); });
     top.innerHTML = bannerHTML() + (state.nav === "side" ? sideHeaderHTML() : topHeaderHTML());
     sidebar.innerHTML = state.nav === "side" ? sidebarHTML() : "";
+    var sub = state.nav === "side" && workMode() === "rail";
+    subnav.innerHTML = sub ? subnavHTML() : "";
+    subnav.hidden = !sub;
+    body.classList.toggle("is-work", isWork);
+    body.classList.toggle("is-subnav", sub);
+    body.classList.toggle("is-focus", workMode() === "focus");
+    if (currentSection) markSection(currentSection);
     demoWrap.innerHTML = demoHTML();
     wireSearch();
     applyLayout();
@@ -362,24 +490,29 @@
   var mqSmall = window.matchMedia("(max-width: 39.99em)");
   var overlay = false;
   function bp() { return mqWide.matches ? "wide" : mqSmall.matches ? "small" : "medium"; }
-  function labelsShowing() { return bp() === "wide" ? state.rail !== "collapsed" : overlay; }
+  // Option 2 of work case navigation forces the global nav to icons, even on wide screens
+  function forcedRail() { return state.nav === "side" && workMode() === "rail" && bp() !== "small"; }
+  function userRail() { return bp() === "wide" && !forcedRail(); }   // is the expand/collapse preference in charge?
+  function labelsShowing() { return userRail() ? state.rail !== "collapsed" : overlay; }
   function applyLayout() {
-    var side = state.nav === "side", b = bp();
-    if (b === "wide") overlay = false;
-    body.classList.toggle("is-track-rail", side && (b === "medium" || (b === "wide" && state.rail === "collapsed")));
-    body.classList.toggle("is-rail", side && ((b === "wide" && state.rail === "collapsed") || (b === "medium" && !overlay)));
+    var side = state.nav === "side" && workMode() !== "focus", b = bp(), forced = forcedRail();
+    if (userRail() || !side) overlay = false;
+    body.classList.toggle("is-force-rail", forced && b === "wide");
+    body.classList.toggle("is-track-rail", side && (b === "medium" || forced || (b === "wide" && state.rail === "collapsed")));
+    body.classList.toggle("is-rail", side && ((userRail() && state.rail === "collapsed") || ((b === "medium" || forced) && !overlay)));
     body.classList.toggle("is-overlay", side && overlay);
     var btn = document.getElementById("rail-toggle");
     if (btn) {
       var open = labelsShowing();
-      var verb = b === "wide" ? (open ? "Collapse" : "Expand") : (open ? "Close" : "Open");
+      var verb = userRail() ? (open ? "Collapse" : "Expand") : (open ? "Close" : "Open");
       btn.setAttribute("aria-expanded", String(open));
       btn.title = verb + " navigation ( [ )";
       btn.innerHTML = icon("sidebar-simple") + '<span class="wf-sr-only">' + verb + " navigation</span>";
     }
   }
   function toggleNav() {
-    if (bp() === "wide") { set("rail", state.rail === "collapsed" ? "expanded" : "collapsed"); return; }
+    if (workMode() === "focus") return;
+    if (userRail()) { set("rail", state.rail === "collapsed" ? "expanded" : "collapsed"); return; }
     overlay = !overlay;
     applyLayout();
   }
@@ -416,6 +549,15 @@
     else if (t.name === "demo-rail") set("rail", t.value);
     else if (t.id === "demo-role") set("role", t.value);
     else if (t.id === "demo-shot") set("shot", t.checked);
+    else if (t.name === "demo-worknav") set("worknav", t.value);
+    else if (t.getAttribute("data-state-key")) {
+      var k = t.getAttribute("data-state-key");
+      state[k] = t.checked;
+      store.set("state." + k, t.checked ? "1" : "0");
+      var focusId = t.id;
+      render();
+      var el = document.getElementById(focusId); if (el) el.focus();
+    }
   });
   document.addEventListener("keydown", function (e) {
     var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
@@ -509,7 +651,9 @@
     document.addEventListener("click", function (e) { if (!e.target.closest || !e.target.closest(".app-search")) close(); });
   }
 
+  if (isWork) buildWorkPage();
   render();
+  if (isWork) spy();
   // Let a page prefill the search to show the typeahead (used for screenshots): ?q=whit
   if (params.get("q")) {
     var q0 = document.getElementById("q");

@@ -22,24 +22,40 @@ links are relative, so the folder works from disk or from GitHub Pages as is.
 
 Every page has placeholder content on purpose, so the screenshots are about the navigation, not the page.
 
-## Demo controls
+## State switcher
 
-The button is hidden for now. **Ctrl+Shift+D** opens them:
+The button in the bottom right, or **Ctrl+Shift+D**, opens it. It turns
+feature states on and off. The choice is saved in the browser, and the button
+turns dark whenever a state is on.
 
-- **Navigation layout:** left sidebar + center search, or top nav for comparison.
-  The top nav really does overflow: whatever doesn't fit at the current
-  window width moves into **More**.
-- **Sidebar:** expanded or collapsed. You can also press **[**.
-- The signed-in user has a single fixed role for now. Other roles are still
-  in `ROLES` and `NAV` in `app.js` but switched off. Higher roles add more
-  sidebar sections.
-- **Screenshot mode:** hides the prototype banner and the demo button.
+- **BEM entry 1:** case pages get a **Work case** button, right-aligned in the
+  page heading. Or use `?bem1=1` (`?bem1=0` turns it off). The button opens
+  `work.html?id=…`, a long scrolling page split into category sections
+  (Household, Income, Expenses …). The section names and done / in progress /
+  not started marks are placeholders. Under it, **Work case navigation**
+  picks how navigation behaves while working a case (`?worknav=swap|rail|focus`):
+  1. **Sidebar swaps to case sections:** a "Back to case" link at the top,
+     then the case's sections. The global nav is gone until you leave.
+  2. **Icon rail + case sections column** (default): the global nav is forced
+     to icons, even on wide screens. Its toggle opens it over the page. A
+     second column lists the case's sections. On phone widths the sections
+     move into the page.
+  3. **Focus mode:** no sidebar. The section list sits inside the page.
+
+  In all three, the section list follows your scrolling, and the work page
+  header (Exit, Save) stays at the top.
+
+To add a state, add it to `STATES` in `app.js`. Mark markup that should only
+show in that state with `data-state="<key>"` and add a matching rule in
+`app.css`.
+
+These settings have no controls in the panel, but they still work as URL
+parameters, which makes screenshots repeatable:
+`?nav=side|top&rail=expanded|collapsed&shot=1`. `shot=1` hides the prototype
+banner and the state switcher button, and `&q=whit` opens the search with that
+text already typed in.
 
 Shortcuts: **/** focuses search, **[** collapses the sidebar.
-
-Every setting can also go in the URL, which makes screenshots repeatable:
-`?nav=side|top&rail=expanded|collapsed&shot=1`.
-`&q=whit` opens the search with that text already typed in.
 
 ## Window sizes
 
@@ -79,6 +95,7 @@ Take these at the same window size, such as 1440×900.
 
 ```
 index.html, cases.html, case.html, tools.html, stub.html   pages (each is just a <main>)
+work.html  work case page (BEM entry 1); built by buildWorkPage() in app.js
 app.js     shell: banner, header, sidebar/top nav, search, demo controls; NAV + TOOLS + data
 app.css    shell styles, all from wf tokens
 wf/        Prototype Wireframe Design System v0.2 (vendored, unchanged)
