@@ -25,13 +25,7 @@
     { key: "representative-income", label: "Representative income", title: "Representative vs. Non-Representative Income", icon: "balance",
       desc: "Check whether pay stubs are a representative example of what the person usually earns." },
     { key: "pay-frequency", label: "Pay frequency checker", title: "Pay Frequency Checker", icon: "calendar_month",
-      desc: "Work out how often an employer pays someone from the dates on their pay stubs." },
-    { key: "franchise-checker", label: "Franchise checker", title: "Franchise Checker", icon: "storefront", concept: true,
-      desc: "Guess the brand behind a franchisee's legal name, using Colorado trade name filings." },
-    { key: "income-worksheet", label: "Income worksheet", title: "Income Worksheet", icon: "calculate", concept: true,
-      desc: "Pull on-file, self-attested, pay stub and Verify My Income amounts into one place." },
-    { key: "effective-dates", label: "Effective date helper", title: "Effective Date Helper", icon: "event", concept: true,
-      desc: "Suggest effective begin and end dates from a job's first and last paychecks." }
+      desc: "Work out how often an employer pays someone from the dates on their pay stubs." }
   ];
 
   // Sidebar sections. minRole hides an item or section below that role.
@@ -43,8 +37,10 @@
     { heading: "Records", items: [
       { key: "cases", label: "Cases", icon: "folder_shared", href: "cases.html" },
       { key: "clients", label: "Persons", icon: "group", href: "stub.html?s=clients" },
-      { key: "documents", label: "Documents", icon: "description", href: "stub.html?s=documents" },
-      { key: "income-reports", label: "Income reports", icon: "request_quote", href: "stub.html?s=income-reports" }
+      { key: "documents", label: "Documents", icon: "description", href: "stub.html?s=documents" }
+    ] },
+    { heading: "Pilots", items: [
+      { key: "cbiv", label: "Consent-Based Income Verification", icon: "request_quote", href: "stub.html?s=cbiv" }
     ] },
     { heading: "Reference", items: [
       { key: "counties", label: "Counties", icon: "map", href: "stub.html?s=counties" },
@@ -68,7 +64,7 @@
   ];
   var FOOT_NAV = [
     { key: "help", label: "Help & training", icon: "school", href: "stub.html?s=help" },
-    { key: "support", label: "Pilot support", icon: "support_agent", href: "stub.html?s=support" }
+    { key: "support", label: "Support", icon: "support_agent", href: "stub.html?s=support" }
   ];
 
   // Fictional records, borrowed from wp-prototype's content/.
@@ -192,8 +188,7 @@
 
   function endActionsHTML() {
     var r = role();
-    return '<a class="app-iconbtn app-iconbtn--opt" href="stub.html?s=help" title="Help & training">' + icon("help") + '<span class="wf-sr-only">Help &amp; training</span></a>' +
-      '<a class="app-iconbtn" href="stub.html?s=notifications" title="Notifications">' + icon("notifications") + '<span class="app-iconbtn__dot" aria-hidden="true"></span><span class="wf-sr-only">Notifications, 2 new</span></a>' +
+    return '<a class="app-iconbtn" href="stub.html?s=notifications" title="Notifications">' + icon("notifications") + '<span class="app-iconbtn__dot" aria-hidden="true"></span><span class="wf-sr-only">Notifications, 2 new</span></a>' +
       '<details class="wf-menu wf-menu--end app-user"><summary class="wf-button wf-button--outline wf-button--sm" style="border-color:transparent">' +
       '<span class="app-avatar" aria-hidden="true">' + esc(r.initials) + '</span><span class="wf-sr-only">Account: ' + esc(r.name) + "</span>" + icon("expand_more", "wf-menu__chevron") + "</summary>" +
       '<ul class="wf-menu__list"><li class="app-user__who"><strong>' + esc(r.name) + "</strong>" + esc(r.org) + "</li>" +

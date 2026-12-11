@@ -45,9 +45,8 @@ Every setting can also go in the URL, which makes screenshots repeatable:
 
 Take these at the same window size, such as 1440×900.
 
-1. **Room to grow.** Compare `index.html?nav=side&shot=1` (the Tools list
-   extends below the fold, and the sidebar scrolls) with
-   `index.html?nav=top&shot=1` (items spill into More).
+1. **Room to grow.** Compare `index.html?nav=side&shot=1` (everything fits,
+   with space left below) with `index.html?nav=top&shot=1` (items spill into More).
 2. **Room for a big search bar.** Use `case.html?id=X5F1JV&nav=side&shot=1&q=whit`,
    which shows grouped results by name, case ID, CBMS ID and document. Compare it
    with the squeezed search in `cases.html?nav=top&shot=1`.
