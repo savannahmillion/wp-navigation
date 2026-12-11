@@ -174,15 +174,17 @@
     if (small) {
       return '<div class="app-search" style="width:auto"><form class="wf-search wf-search--sm" role="search" action="cases.html">' +
         '<label class="wf-sr-only" for="q">Search</label>' +
-        '<input class="wf-search__input" id="q" name="q" type="search" placeholder="Search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="q-results" aria-autocomplete="list">' +
-        '<button class="wf-search__button" type="submit">' + icon("search") + '<span class="wf-search__button-text">Search</span></button></form>' +
+        '<span class="app-search__field"><input class="wf-search__input" id="q" name="q" type="search" placeholder="Search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="q-results" aria-autocomplete="list">' +
+        '<button class="app-search__clear" type="button" hidden>' + icon("close") + '<span class="wf-sr-only">Clear search</span></button>' +
+        '</span><button class="wf-search__button" type="submit">' + icon("search") + '<span class="wf-search__button-text">Search</span></button></form>' +
         '<div class="app-search__results" id="q-results" role="listbox" aria-label="Search suggestions" hidden></div></div>';
     }
     return '<div class="app-search"><form class="wf-search" role="search" action="cases.html">' +
       '<label class="wf-sr-only" for="q">Search persons, cases, documents and IDs</label>' +
-      '<input class="wf-search__input" id="q" name="q" type="search" placeholder="Search persons, cases, documents and IDs" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="q-results" aria-autocomplete="list">' +
+      '<span class="app-search__field"><input class="wf-search__input" id="q" name="q" type="search" placeholder="Search persons, cases, documents and IDs" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="q-results" aria-autocomplete="list">' +
       '<kbd class="app-search__kbd" aria-hidden="true">/</kbd>' +
-      '<button class="wf-search__button" type="submit">' + icon("search") + '<span class="wf-search__button-text">Search</span></button></form>' +
+      '<button class="app-search__clear" type="button" hidden>' + icon("close") + '<span class="wf-sr-only">Clear search</span></button>' +
+      '</span><button class="wf-search__button" type="submit">' + icon("search") + '<span class="wf-search__button-text">Search</span></button></form>' +
       '<div class="app-search__results" id="q-results" role="listbox" aria-label="Search suggestions" hidden></div></div>';
   }
 
@@ -446,7 +448,10 @@
       box.hidden = false;
       input.setAttribute("aria-expanded", "true");
     }
-    input.addEventListener("input", update);
+    var clear = input.parentNode.querySelector(".app-search__clear");
+    function syncClear() { if (clear) clear.hidden = !input.value; }
+    input.addEventListener("input", function () { syncClear(); update(); });
+    if (clear) clear.addEventListener("click", function () { input.value = ""; syncClear(); close(); input.focus(); });
     input.addEventListener("focus", function () { if (input.value.trim()) update(); });
     input.addEventListener("keydown", function (e) {
       if (e.key === "ArrowDown") { e.preventDefault(); if (box.hidden) update(); move(1); }

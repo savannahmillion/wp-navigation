@@ -134,17 +134,54 @@ body.is-shot .app-demo-toggle { display: none; }
 
 .app-search { position: relative; width: 100%; }
 .app-search .wf-search { max-width: none; position: relative; }
-.app-search .wf-search__input { padding-right: 3rem; }
+/* Input + its inline controls share one positioned box, so the "/" hint and the
+   clear button sit inside the input's right edge regardless of the Search button. */
+.app-search__field {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.app-search .wf-search__input { padding-right: var(--wf-control-md); }
+/* Hide the browser's own clear (x) button; we draw a DS one instead */
+.app-search .wf-search__input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
+
 .app-search__kbd {
   position: absolute;
   top: 50%;
-  right: calc(var(--wf-control-md) + 6.25rem);
+  right: var(--wf-space-3);
   transform: translateY(-50%);
   z-index: 2;
   pointer-events: none;
 }
 .app-search .wf-search__input:focus ~ .app-search__kbd,
 .app-search .wf-search__input:not(:placeholder-shown) ~ .app-search__kbd { display: none; }
+
+/* Clear button (DS candidate): ghost icon button inside the input */
+.app-search__clear {
+  position: absolute;
+  top: 50%;
+  right: var(--wf-space-1);
+  transform: translateY(-50%);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--wf-control-sm);
+  height: var(--wf-control-sm);
+  padding: 0;
+  margin: 0;
+  color: var(--wf-color-text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--wf-radius-md);
+  cursor: pointer;
+}
+.app-search__clear[hidden] { display: none; }
+.app-search__clear:hover { color: var(--wf-color-text); background: var(--wf-color-bg-muted); }
+.app-search__clear .wf-icon { font-size: var(--wf-icon-sm); }
+.wf-search--sm .wf-search__input { padding-right: var(--wf-control-sm); }
+.wf-search--sm .app-search__clear { right: 0; width: 1.75rem; height: 1.75rem; }
 
 kbd, .app-kbd {
   display: inline-block;
