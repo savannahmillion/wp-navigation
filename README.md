@@ -28,12 +28,12 @@ The button in the bottom right, or **Ctrl+Shift+D**, opens it. It turns
 feature states on and off. The choice is saved in the browser, and the button
 turns dark whenever a state is on.
 
-- **BEM entry 1:** case pages get a **Work case** button, right-aligned in the
+- **BEM nav concepts:** case pages get a **Work case** button, right-aligned in the
   page heading. Or use `?bem1=1` (`?bem1=0` turns it off). The button opens
   `work.html?id=…`, a long scrolling page split into category sections
   (Household, Income, Expenses …). The section names and done / in progress /
   not started marks are placeholders. Under it, **Work case navigation**
-  picks how navigation behaves while working a case (`?worknav=swap|rail|focus`):
+  picks how navigation behaves while working a case (`?worknav=swap|rail|focus|right`):
   1. **Sidebar swaps to case sections:** a "Back to case" link at the top,
      then the case's sections. The global nav is gone until you leave.
   2. **Icon rail + case sections column** (default): the global nav is forced
@@ -41,6 +41,11 @@ turns dark whenever a state is on.
      second column lists the case's sections. On phone widths the sections
      move into the page.
   3. **Focus mode:** no sidebar. The section list sits inside the page.
+  4. **Case sections column on the right:** the global nav on the left works
+     as usual, and the case's sections are listed in a column on the right
+     side of the screen. A panel button at the top of that column collapses
+     it to an icon strip, with the same animation as the left nav. The
+     choice is remembered.
 
   In all three, the section list follows your scrolling, and the work page
   header (Exit, Save) stays at the top.
@@ -56,6 +61,20 @@ banner and the state switcher button, and `&q=whit` opens the search with that
 text already typed in.
 
 Shortcuts: **/** focuses search, **[** collapses the sidebar.
+
+## Sidebar behavior
+
+- **Tools** is a single row: the wrench icon links to the Tools page, and the
+  caret shows or hides its children (Representative income, Pay frequency
+  checker, Reporting). The children have no icons. When the sidebar is
+  collapsed, Tools is just the wrench, whether or not its list was open.
+- **Collapsing doesn't re-lay out anything.** The sidebar keeps its
+  full-width layout and is clipped to the icon column. Icons stay in place,
+  labels and section headings fade, and only the highlight box behind each
+  link shrinks. Section headings shrink away as well, so the icons slide up
+  to close the gaps, and slide back down when the sidebar expands.
+- Tooltips in the collapsed sidebar are one floating element placed by
+  `app.js`, because the sidebar has to clip its contents.
 
 ## Window sizes
 
@@ -95,7 +114,7 @@ Take these at the same window size, such as 1440×900.
 
 ```
 index.html, cases.html, case.html, tools.html, stub.html   pages (each is just a <main>)
-work.html  work case page (BEM entry 1); built by buildWorkPage() in app.js
+work.html  work case page (BEM nav concepts); built by buildWorkPage() in app.js
 app.js     shell: banner, header, sidebar/top nav, search, demo controls; NAV + TOOLS + data
 app.css    shell styles, all from wf tokens
 wf/        Prototype Wireframe Design System v0.2 (vendored, unchanged)

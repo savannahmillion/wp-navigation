@@ -258,15 +258,15 @@ kbd, .app-kbd {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  overflow: hidden;              /* clip while the width animates, so labels don't reflow mid-animation */
+  overflow: hidden;              /* fallback for browsers without overflow: clip */
+  overflow: clip;                /* clips the full-width contents in the rail, and (unlike hidden) can't be scrolled sideways when a link gets focus */
   background: var(--wf-color-bg-subtle);
   border-right: var(--wf-border-1) solid var(--wf-color-border-strong);
 }
-/* Contents keep the full width and get revealed or clipped, rather than squeezed */
+/* Contents keep the full width in BOTH states and get revealed or clipped, rather than re-laid out.
+   That's what keeps collapse/expand smooth: icons never move, labels and headings just fade. */
 .app-sidebar__scroll,
 .app-sidebar__foot { width: calc(var(--app-sidebar-w) - var(--wf-border-1)); }
-body.is-rail .app-sidebar__scroll,
-body.is-rail .app-sidebar__foot { width: auto; }
 
 /* Dims the page behind the sidebar when it opens over the content (medium and small widths) */
 .app-scrim {
@@ -334,23 +334,45 @@ button.app-snav__heading:hover { background: var(--wf-color-bg-muted); color: va
   gap: var(--wf-space-3);
   position: relative;
   min-height: var(--wf-control-md);
-  padding: 0 var(--wf-space-3);
+  /* 8px column padding + 16px here puts the icon at 24px, dead center of the 72px rail */
+  width: 100%;
+  padding: 0 var(--wf-space-4);
   color: var(--wf-color-text);
   text-decoration: none;
   border-radius: var(--wf-radius-md);
   white-space: nowrap;
+  isolation: isolate;
+}
+/* The hover / current / focus box is drawn by ::after, so it can shrink to the rail while the
+   link itself (and its wrapped label) never changes size. That's what keeps rows from jumping. */
+.app-snav__link::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  border-radius: var(--wf-radius-md);
+  transition: width var(--wf-duration) ease;
 }
 .app-snav__link:visited { color: var(--wf-color-text); }
-.app-snav__link:hover { background: var(--wf-color-bg-muted); }
+.app-snav__link:hover::after { background: var(--wf-color-bg-muted); }
+.app-snav__link:focus-visible { outline: none; }
+.app-snav__link:focus-visible::after {
+  outline: var(--wf-focus-width) solid var(--wf-color-focus);
+  outline-offset: calc(var(--wf-focus-width) * -1);
+}
 .app-snav__link:hover .app-snav__label {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
 .app-snav__link[aria-current="page"],
-.app-snav__link[aria-current="true"] {
+.app-snav__link[aria-current="true"] { font-weight: var(--wf-weight-bold); }
+.app-snav__link[aria-current="page"]::after,
+.app-snav__link[aria-current="true"]::after {
   background: var(--wf-color-bg);
-  font-weight: var(--wf-weight-bold);
   box-shadow: inset 0 0 0 var(--wf-border-1) var(--wf-color-border-strong);
 }
 .app-snav__link[aria-current="page"]::before,
@@ -366,6 +388,14 @@ button.app-snav__heading:hover { background: var(--wf-color-bg-muted); color: va
 }
 /* Long labels wrap rather than truncate (e.g. "Consent-Based Income Verification") */
 .app-snav__label { flex: 1 1 auto; min-width: 0; white-space: normal; line-height: var(--wf-leading-snug); padding-block: var(--wf-space-2); }
+/* Everything that fades out in the rail */
+.app-snav__label,
+.app-snav__heading,
+.app-snav__disclose,
+.app-sidebar .app-worknav__status,
+.app-sidebar .app-tag {
+  transition: opacity var(--wf-duration) ease, visibility 0s linear 0s;
+}
 .app-snav__badge {
   flex: none;
   min-width: 1.5rem;
@@ -390,40 +420,95 @@ button.app-snav__heading:hover { background: var(--wf-color-bg-muted); color: va
 }
 .app-snav__rail-only { display: none; }
 
+/* ---------- Tools: a parent row with text-only children ----------
+   The Tools row (wrench icon) links to the Tools page; the caret shows or hides its children.
+   Children have no icons and line up with the parent's label. Open and close animate their height. */
+.app-snav__row { position: relative; }
+.app-snav__row > .app-snav__link { padding-right: var(--wf-control-md); }
+.app-snav__disclose {
+  position: absolute;
+  top: 50%;
+  right: var(--wf-space-1);
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--wf-control-sm);
+  height: var(--wf-control-sm);
+  padding: 0;
+  margin: 0;
+  color: var(--wf-color-text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--wf-radius-md);
+  cursor: pointer;
+}
+.app-snav__disclose:hover { color: var(--wf-color-text); background: var(--wf-color-bg-muted); }
+.app-snav__disclose .wf-icon { font-size: var(--wf-icon-sm); transition: transform var(--wf-duration) ease; }
+.app-snav__disclose[aria-expanded="false"] .wf-icon { transform: rotate(-90deg); }
+
+.app-snav__children {
+  display: grid;
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows var(--wf-duration) ease, visibility 0s linear 0s;
+}
+.app-snav__children > div { min-height: 0; overflow: hidden; }
+.app-snav__children[data-open="false"],
+body.is-rail .app-sidebar .app-snav__children {
+  grid-template-rows: 0fr;
+  visibility: hidden;                      /* keeps hidden links out of the tab order */
+  transition: grid-template-rows var(--wf-duration) ease, visibility 0s linear var(--wf-duration);
+}
+/* Children line up with the parent's label: 16px padding + 24px icon + 12px gap */
+.app-snav__link--sub { padding-left: calc(var(--wf-space-4) + var(--wf-icon-md) + var(--wf-space-3)); }
+
 /* ---------- Collapsed rail ---------- */
 
-body.is-rail .app-sidebar__scroll { padding-inline: var(--wf-space-3); }
-body.is-rail .app-sidebar .app-snav__heading { display: none; }
-body.is-rail .app-sidebar .app-snav__group[hidden] { display: block; }
-body.is-rail .app-sidebar .app-snav__group--tools { display: none; }
-body.is-rail .app-sidebar .app-snav__rail-only { display: block; }
-body.is-rail .app-sidebar .app-snav__link { justify-content: center; padding: 0; gap: 0; }
-body.is-rail .app-sidebar .app-snav__label {
-  position: absolute; width: 1px; height: 1px; overflow: hidden;
-  clip: rect(0, 0, 0, 0); white-space: nowrap;
+/* Only the hover/current box shrinks to the rail; nothing else moves */
+body.is-rail .app-sidebar .app-snav__link::after { width: calc(var(--app-rail-w) - var(--wf-space-4)); }
+body.is-rail .app-sidebar .app-snav__label,
+body.is-rail .app-sidebar .app-snav__heading,
+body.is-rail .app-sidebar .app-snav__disclose,
+body.is-rail .app-sidebar .app-worknav__status,
+body.is-rail .app-sidebar .app-tag {
+  opacity: 0;
+  visibility: hidden;                      /* headings keep their space, so the list doesn't jump up */
+  transition: opacity var(--wf-duration) ease, visibility 0s linear var(--wf-duration);
 }
-body.is-rail .app-sidebar .app-snav__link .app-tag { display: none; }
-body.is-rail .app-sidebar .app-snav__badge {
-  position: absolute;
-  top: 0.25rem;
-  right: 0.125rem;
-  min-width: 1.125rem;
-  padding: 0 0.25rem;
-  font-size: 0.75rem;   /* rail badge only; the count is also in the tooltip and label */
-  line-height: 1.125rem;
+/* In the rail a tool page has no visible link of its own, so the Tools row stands in as current */
+body.is-rail .app-sidebar .app-snav__link[data-parent-current]::after {
+  background: var(--wf-color-bg);
+  box-shadow: inset 0 0 0 var(--wf-border-1) var(--wf-color-border-strong);
 }
-body.is-rail .app-sidebar .app-snav__link[aria-current="page"]::before,
-body.is-rail .app-sidebar .app-snav__link[aria-current="true"]::before { left: calc(var(--wf-space-3) * -1); }
+body.is-rail .app-sidebar { z-index: 40; }
 
-/* Tooltip for rail items (DS candidate). Shows on hover and keyboard focus. */
-body.is-rail .app-sidebar .app-snav__link[data-tip]:hover::after,
-body.is-rail .app-sidebar .app-snav__link[data-tip]:focus-visible::after {
-  content: attr(data-tip);
-  position: absolute;
-  left: calc(100% + var(--wf-space-3));
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 70;
+/* Section headings collapse to nothing in the rail, animated, so the icons below slide up
+   (and back down when expanding) instead of leaving gaps or jumping. Group spacing tightens too. */
+.app-sidebar .app-snav__heading {
+  height: var(--wf-control-sm);
+  min-height: 0;
+  overflow: hidden;
+  transition: height var(--wf-duration) ease, opacity var(--wf-duration) ease, visibility 0s linear 0s;
+}
+body.is-rail .app-sidebar .app-snav__heading {
+  height: 0;
+  /* fade out in half the time, so the text is gone before the shrinking height slices it */
+  transition: height var(--wf-duration) ease, opacity calc(var(--wf-duration) / 2) ease, visibility 0s linear var(--wf-duration);
+}
+.app-sidebar .app-snav__section + .app-snav__section {
+  transition: margin-top var(--wf-duration) ease, padding-top var(--wf-duration) ease;
+}
+body.is-rail .app-sidebar .app-snav__section + .app-snav__section {
+  margin-top: var(--wf-space-2);
+  padding-top: var(--wf-space-2);
+}
+
+/* Tooltip for rail items (DS candidate). One floating element placed by app.js, so the
+   sidebar can stay overflow: hidden (which the smooth collapse depends on). */
+.app-tip {
+  position: fixed;
+  z-index: 200;
   padding: var(--wf-space-1) var(--wf-space-3);
   font-size: var(--wf-text-sm);
   font-weight: var(--wf-weight-semibold);
@@ -432,10 +517,9 @@ body.is-rail .app-sidebar .app-snav__link[data-tip]:focus-visible::after {
   background: var(--wf-color-bg-inverse);
   border-radius: var(--wf-radius-md);
   pointer-events: none;
+  transform: translateY(-50%);
 }
-/* Tooltips must escape the scrolling column */
-body.is-rail .app-sidebar__scroll { overflow: visible; }
-body.is-rail .app-sidebar { overflow: visible; z-index: 40; }
+.app-tip[hidden] { display: none; }
 
 /* ---------- Top-nav layout (the comparison) ---------- */
 
@@ -656,7 +740,8 @@ body.is-shot .app-demo { bottom: var(--wf-space-4); }
    Three navigation options, picked in the state switcher:
    1 swap:  the sidebar's contents become the case sections
    2 rail:  global nav forced to icons + a second column of case sections (.app-subnav)
-   3 focus: no sidebar; the section list lives inside the page (.work__toc) */
+   3 focus: no sidebar; the section list lives inside the page (.work__toc)
+   4 right: global nav as usual + the case sections column on the right (.app-subnav, is-subnav-right) */
 
 /* Status marks on section links */
 .app-worknav__status { flex: none; display: inline-flex; margin-left: auto; color: var(--wf-color-text-secondary); }
@@ -685,6 +770,44 @@ body.is-rail .app-sidebar .app-worknav__status { display: none; }
 .app-subnav__scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: var(--wf-space-3) var(--wf-space-2); }
 body.is-subnav.is-track-rail .app-body,
 body.is-subnav .app-body { grid-template-columns: var(--app-rail-w) var(--app-subnav-w) minmax(0, 1fr); }
+
+/* Option 4: the case sections column on the right of the page; the global nav is untouched */
+body.is-subnav-right .app-body { grid-template-columns: var(--app-sidebar-w) minmax(0, 1fr) var(--app-subnav-w); }
+body.is-subnav-right.is-track-rail .app-body { grid-template-columns: var(--app-rail-w) minmax(0, 1fr) var(--app-subnav-w); }
+body.is-subnav-right .app-main { grid-column: 2; }
+/* Everything sits in one row; without this the sections column (earlier in the markup) pushes the page to row 2 */
+.app-sidebar, .app-subnav, .app-main { grid-row: 1; }
+body.is-subnav-right .app-subnav {
+  grid-column: 3;
+  border-right: 0;
+  border-left: var(--wf-border-1) solid var(--wf-color-border-strong);
+}
+
+/* Option 4 collapsed: the right column shrinks to an icon strip, same technique as the left nav
+   (contents keep their full width and get clipped; labels fade; only the highlight box shrinks) */
+body.is-subnav-right.is-subnav-rail .app-body { grid-template-columns: var(--app-sidebar-w) minmax(0, 1fr) var(--app-rail-w); }
+body.is-subnav-right.is-subnav-rail.is-track-rail .app-body { grid-template-columns: var(--app-rail-w) minmax(0, 1fr) var(--app-rail-w); }
+body.is-subnav-right .app-subnav { overflow: hidden; overflow: clip; }
+body.is-subnav-right .app-subnav__head,
+body.is-subnav-right .app-subnav__scroll { width: calc(var(--app-subnav-w) - var(--wf-border-1)); }
+.app-subnav__head--toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--wf-space-2);
+  padding: var(--wf-space-2) var(--wf-space-4) var(--wf-space-2) calc(var(--wf-space-3) + 2px);  /* button centers on the icons below (36px) */
+}
+.app-subnav__toggle .wf-icon { transform: scaleX(-1); }  /* the panel icon, mirrored for a right-hand panel */
+.app-subnav .app-worknav__status,
+.app-subnav__head--toggle .wf-overline { transition: opacity var(--wf-duration) ease, visibility 0s linear 0s; }
+body.is-subnav-rail .app-subnav .app-snav__label,
+body.is-subnav-rail .app-subnav .app-worknav__status,
+body.is-subnav-rail .app-subnav__head--toggle .wf-overline {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity calc(var(--wf-duration) / 2) ease, visibility 0s linear var(--wf-duration);
+}
+body.is-subnav-rail .app-subnav .app-snav__link::after { width: calc(var(--app-rail-w) - var(--wf-space-4)); }
+.app-tip--left { transform: translate(-100%, -50%); }
 
 /* Option 2 on wide screens: the global nav keeps the rail track but opens over the page, like medium widths */
 body.is-force-rail .app-sidebar {
@@ -760,9 +883,13 @@ body.is-focus .work__toc {
   body.is-track-rail .app-body { grid-template-columns: minmax(0, 1fr); }
   /* Option 2 has no room for a second column here, so the case sections move into the page */
   body.is-subnav .app-body,
-  body.is-subnav.is-track-rail .app-body { grid-template-columns: minmax(0, 1fr); }
+  body.is-subnav.is-track-rail .app-body,
+  body.is-subnav-right .app-body,
+  body.is-subnav-right.is-track-rail .app-body { grid-template-columns: minmax(0, 1fr); }
+  body.is-subnav-right .app-main { grid-column: 1; }
   .app-subnav { display: none !important; }
   body.is-subnav .work__toc,
+  body.is-subnav-right .work__toc,
   body.is-focus .work__toc { display: block; position: static; }
   body.is-focus .work { grid-template-columns: minmax(0, 1fr); }
   .app-sidebar {

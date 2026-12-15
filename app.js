@@ -28,7 +28,9 @@
     { key: "representative-income", label: "Representative income", title: "Representative vs. Non-Representative Income", icon: "scales",
       desc: "Check whether pay stubs are a representative example of what the person usually earns." },
     { key: "pay-frequency", label: "Pay frequency checker", title: "Pay Frequency Checker", icon: "calendar-dots",
-      desc: "Work out how often an employer pays someone from the dates on their pay stubs." }
+      desc: "Work out how often an employer pays someone from the dates on their pay stubs." },
+    { key: "reporting", label: "Reporting", title: "Reporting", icon: "chart-bar",
+      desc: "Reports on cases, documents and income verification." }
   ];
 
   // Sidebar sections. minRole hides an item or section below that role.
@@ -45,15 +47,11 @@
     { heading: "Pilots", items: [
       { key: "cbiv", label: "Consent-Based Income Verification", icon: "invoice", href: "stub.html?s=cbiv" }
     ] },
-    { heading: "Reference", items: [
-      { key: "counties", label: "Counties", icon: "map-trifold", href: "stub.html?s=counties" },
-      { key: "programs", label: "Programs", icon: "shapes", href: "stub.html?s=programs" }
-    ] },
-    { heading: "Tools", key: "tools", collapsible: true,
-      rail: { key: "tools", label: "Tools", icon: "wrench", href: "tools.html" },
-      items: [{ key: "tools", label: "All tools", icon: "squares-four", href: "tools.html" }].concat(TOOLS.map(function (t) {
+    // Tools: one parent row (icon, links to the Tools page) with text-only children that open and close
+    { key: "tools", parent: { key: "tools", label: "Tools", icon: "wrench", href: "tools.html" },
+      items: TOOLS.map(function (t) {
         return { key: t.key, label: t.label, icon: t.icon, href: "stub.html?s=" + t.key, concept: t.concept };
-      })) },
+      }) },
     { heading: "Team", minRole: "supervisor", items: [
       { key: "team-workload", label: "Team workload", icon: "users-three", href: "stub.html?s=team-workload" },
       { key: "reports", label: "Reports", icon: "chart-bar", href: "stub.html?s=reports" },
@@ -143,6 +141,7 @@
       return store.get("shot") === "1";
     })(),
     toolsOpen: store.get("toolsOpen") !== "0",
+    rightOpen: store.get("rightOpen") !== "0",   // option 4's right-hand sections column
     demoOpen: false
   };
 
@@ -250,7 +249,11 @@
     var tag = "";  // Concept tags live on the Tools page; in a 256px sidebar they truncate labels
     var tip = it.label + (it.badge ? " (" + it.badge + ")" : "");
     var on = it.key === pageKey;
-    return '<a class="app-snav__link" href="' + it.href + '"' + cur(it.key) + ' data-tip="' + esc(tip) + '">' +
+    if (it.sub) {
+      return '<a class="app-snav__link app-snav__link--sub" href="' + it.href + '"' + cur(it.key) + ">" +
+        '<span class="app-snav__label">' + esc(it.label) + "</span></a>";
+    }
+    return '<a class="app-snav__link" href="' + it.href + '"' + cur(it.key) + (it.parentCurrent ? " data-parent-current" : "") + ' data-tip="' + esc(tip) + '">' +
       icon(on ? it.icon + "-fill" : it.icon, on ? "wf-icon--filled" : "") + '<span class="app-snav__label">' + esc(it.label) + "</span>" + tag + badge + "</a>";
   }
 
@@ -281,6 +284,13 @@
   // Option 2: a second column beside the global icon rail
   function subnavHTML() {
     var c = workCase();
+    if (workMode() === "right") {
+      var open = state.rightOpen;
+      return '<div class="app-subnav__head app-subnav__head--toggle">' +
+        '<button class="app-iconbtn app-subnav__toggle" id="subnav-toggle" type="button" aria-expanded="' + open + '" aria-controls="app-subnav-list" title="' + (open ? "Collapse" : "Expand") + ' sections">' +
+        icon("sidebar-simple") + '<span class="wf-sr-only">' + (open ? "Collapse" : "Expand") + " sections</span></button>" +
+        '<p class="wf-overline">Sections</p></div><div class="app-subnav__scroll" id="app-subnav-list">' + sectionsListHTML() + "</div>";
+    }
     return '<div class="app-subnav__head"><p class="wf-overline">Working case</p><p class="app-subnav__title">' + c.id + "</p>" +
       '<p class="app-subnav__meta">' + esc(CLIENTS[c.hoh][0]) + " household</p></div>" +
       '<div class="app-subnav__scroll">' + sectionsListHTML() + "</div>";
@@ -338,6 +348,17 @@
       if (!allowed(sec)) return;
       var items = sec.items.filter(allowed);
       if (!items.length) return;
+      if (sec.parent) {
+        var childOn = items.some(function (it) { return it.key === pageKey; });
+        var parent = { key: sec.parent.key, label: sec.parent.label, icon: sec.parent.icon, href: sec.parent.href, parentCurrent: childOn };
+        out += '<li class="app-snav__section"><div class="app-snav__row">' + linkHTML(parent) +
+          '<button type="button" class="app-snav__disclose" id="tools-toggle" aria-expanded="' + state.toolsOpen + '" aria-controls="snav-tools">' +
+          icon("caret-down") + '<span class="wf-sr-only">' + esc(sec.parent.label) + "</span></button></div>" +
+          '<div class="app-snav__children" id="snav-tools" data-open="' + state.toolsOpen + '"><div><ul class="app-snav">' +
+          items.map(function (it) { return "<li>" + linkHTML({ key: it.key, label: it.label, href: it.href, sub: true }) + "</li>"; }).join("") +
+          "</ul></div></div></li>";
+        return;
+      }
       out += '<li class="app-snav__section">';
       var gid = "snav-g" + i;
       if (sec.heading) {
@@ -366,7 +387,7 @@
     var list = [];
     NAV.forEach(function (sec) {
       if (!allowed(sec)) return;
-      if (sec.key === "tools") { list.push({ key: "tools", label: "Tools", menu: sec.items.filter(allowed) }); return; }
+      if (sec.parent) { list.push({ key: sec.parent.key, label: sec.parent.label, menu: [{ key: sec.parent.key, label: "All tools", icon: sec.parent.icon, href: sec.parent.href }].concat(sec.items.filter(allowed)) }); return; }
       sec.items.filter(allowed).forEach(function (it) { list.push(it); });
     });
     return list;
@@ -422,14 +443,15 @@
   // Feature states to try out. Each one is a checkbox, a body class (state-<key>) and a URL param (?<key>=1).
   // Mark markup that only shows in a state with data-state="<key>" (see app.css).
   var STATES = [
-    { key: "bem1", label: "BEM entry 1", desc: "Case pages get a Work case button, which opens a long work page split into sections." }
+    { key: "bem1", label: "BEM nav concepts", desc: "Case pages get a Work case button, which opens a long work page split into sections." }
   ];
   var WORKNAV = [
     { key: "swap", label: "1. Sidebar swaps to case sections" },
     { key: "rail", label: "2. Icon rail + case sections column" },
-    { key: "focus", label: "3. Focus mode (no sidebar)" }
+    { key: "focus", label: "3. Focus mode (no sidebar)" },
+    { key: "right", label: "4. Case sections column on the right" }
   ];
-  state.worknav = pick("worknav", ["swap", "rail", "focus"], "rail");
+  state.worknav = pick("worknav", ["swap", "rail", "focus", "right"], "rail");
   STATES.forEach(function (st) {
     if (params.has(st.key)) store.set("state." + st.key, params.get(st.key) !== "0" ? "1" : "0");
     state[st.key] = store.get("state." + st.key) === "1";
@@ -461,11 +483,13 @@
     STATES.forEach(function (st) { body.classList.toggle("state-" + st.key, !!state[st.key]); });
     top.innerHTML = bannerHTML() + (state.nav === "side" ? sideHeaderHTML() : topHeaderHTML());
     sidebar.innerHTML = state.nav === "side" ? sidebarHTML() : "";
-    var sub = state.nav === "side" && workMode() === "rail";
+    var sub = state.nav === "side" && (workMode() === "rail" || workMode() === "right");
     subnav.innerHTML = sub ? subnavHTML() : "";
     subnav.hidden = !sub;
     body.classList.toggle("is-work", isWork);
-    body.classList.toggle("is-subnav", sub);
+    body.classList.toggle("is-subnav", sub && workMode() === "rail");
+    body.classList.toggle("is-subnav-right", sub && workMode() === "right");
+    body.classList.toggle("is-subnav-rail", sub && workMode() === "right" && !state.rightOpen);
     body.classList.toggle("is-focus", workMode() === "focus");
     if (currentSection) markSection(currentSection);
     demoWrap.innerHTML = demoHTML();
@@ -512,7 +536,13 @@
   }
   function toggleNav() {
     if (workMode() === "focus") return;
-    if (userRail()) { set("rail", state.rail === "collapsed" ? "expanded" : "collapsed"); return; }
+    if (userRail()) {
+      state.rail = state.rail === "collapsed" ? "expanded" : "collapsed";
+      store.set("rail", state.rail);
+      hideTip();
+      applyLayout();
+      return;
+    }
     overlay = !overlay;
     applyLayout();
   }
@@ -528,14 +558,60 @@
   });
   scrim.addEventListener("click", function () { closeOverlay(false); });
 
+  // ---------------------------------------------------------------- rail tooltip
+  var tip = document.createElement("div");
+  tip.className = "app-tip";
+  tip.setAttribute("role", "tooltip");
+  tip.hidden = true;
+  body.appendChild(tip);
+  function showTip(a) {
+    var r = a.getBoundingClientRect();
+    if (a.closest(".app-subnav") && body.classList.contains("is-subnav-rail")) {
+      tip.textContent = a.getAttribute("data-tip");
+      tip.style.left = (subnav.getBoundingClientRect().left - 8) + "px";
+      tip.style.top = (r.top + r.height / 2) + "px";
+      tip.classList.add("app-tip--left");
+      tip.hidden = false;
+      return;
+    }
+    tip.classList.remove("app-tip--left");
+    if (!body.classList.contains("is-rail") || !a.closest(".app-sidebar")) return;
+    tip.textContent = a.getAttribute("data-tip");
+    tip.style.left = (sidebar.getBoundingClientRect().right + 8) + "px";
+    tip.style.top = (r.top + r.height / 2) + "px";
+    tip.hidden = false;
+  }
+  function hideTip() { tip.hidden = true; }
+  ["mouseover", "focusin"].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      var a = e.target.closest && e.target.closest(".app-sidebar [data-tip], .app-subnav [data-tip]");
+      if (a) showTip(a); else hideTip();
+    });
+  });
+  document.addEventListener("focusout", hideTip);
+  sidebar.addEventListener("scroll", hideTip, true);
+
   // ---------------------------------------------------------------- events
   document.addEventListener("click", function (e) {
     var t = e.target.closest ? e.target.closest("button, a") : null;
     if (!t) return;
     if (t.id === "rail-toggle") {
       toggleNav();
+    } else if (t.id === "subnav-toggle") {
+      state.rightOpen = !state.rightOpen;
+      store.set("rightOpen", state.rightOpen ? "1" : "0");
+      body.classList.toggle("is-subnav-rail", !state.rightOpen);
+      var verbR = state.rightOpen ? "Collapse" : "Expand";
+      t.setAttribute("aria-expanded", String(state.rightOpen));
+      t.title = verbR + " sections";
+      t.querySelector(".wf-sr-only").textContent = verbR + " sections";
+      hideTip();
     } else if (t.id === "tools-toggle") {
-      set("toolsOpen", !state.toolsOpen);
+      state.toolsOpen = !state.toolsOpen;
+      store.set("toolsOpen", state.toolsOpen ? "1" : "0");
+      t.setAttribute("aria-expanded", String(state.toolsOpen));
+      var kids = document.getElementById("snav-tools");
+      if (kids) kids.setAttribute("data-open", String(state.toolsOpen));
     } else if (t.id === "demo-toggle") {
       set("demoOpen", !state.demoOpen);
     } else if (t.id === "demo-close") {
