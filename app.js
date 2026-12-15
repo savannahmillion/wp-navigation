@@ -249,8 +249,9 @@
     var tag = "";  // Concept tags live on the Tools page; in a 256px sidebar they truncate labels
     var tip = it.label + (it.badge ? " (" + it.badge + ")" : "");
     var on = it.key === pageKey;
-    if (it.sub) {
+    if (it.sub) {   // child of a parent row (Tools): small icon, indented under the parent's label
       return '<a class="app-snav__link app-snav__link--sub" href="' + it.href + '"' + cur(it.key) + ">" +
+        (it.icon ? icon(on ? it.icon + "-fill" : it.icon, "wf-icon--sm" + (on ? " wf-icon--filled" : "")) : "") +
         '<span class="app-snav__label">' + esc(it.label) + "</span></a>";
     }
     return '<a class="app-snav__link" href="' + it.href + '"' + cur(it.key) + (it.parentCurrent ? " data-parent-current" : "") + ' data-tip="' + esc(tip) + '">' +
@@ -355,7 +356,7 @@
           '<button type="button" class="app-snav__disclose" id="tools-toggle" aria-expanded="' + state.toolsOpen + '" aria-controls="snav-tools">' +
           icon("caret-down") + '<span class="wf-sr-only">' + esc(sec.parent.label) + "</span></button></div>" +
           '<div class="app-snav__children" id="snav-tools" data-open="' + state.toolsOpen + '"><div><ul class="app-snav">' +
-          items.map(function (it) { return "<li>" + linkHTML({ key: it.key, label: it.label, href: it.href, sub: true }) + "</li>"; }).join("") +
+          items.map(function (it) { return "<li>" + linkHTML({ key: it.key, label: it.label, icon: it.icon, href: it.href, sub: true }) + "</li>"; }).join("") +
           "</ul></div></div></li>";
         return;
       }

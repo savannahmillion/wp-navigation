@@ -299,9 +299,26 @@ body.is-overlay .app-scrim {
 .app-snav { margin: 0; padding: 0; list-style: none; }
 .app-snav li { margin: 0; max-width: none; }
 .app-snav__section + .app-snav__section {
+  position: relative;
   margin-top: var(--wf-space-3);
   padding-top: var(--wf-space-3);
-  border-top: var(--wf-border-1) solid var(--wf-color-border-subtle);
+}
+/* Divider between groups. Drawn as its own line (not a border) so it can shrink to the middle
+   of the icon rail, with space on both sides, instead of being cut off at the sidebar's edge. */
+.app-snav__section + .app-snav__section::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--wf-border-1);
+  background: var(--wf-color-border-subtle);
+  transition: left var(--wf-duration) ease, width var(--wf-duration) ease;
+}
+/* 8px column padding + 12px = a 20px gap from the rail's left edge; same on the right */
+body.is-rail .app-sidebar .app-snav__section + .app-snav__section::before {
+  left: var(--wf-space-3);
+  width: calc(var(--app-rail-w) - var(--wf-space-2) * 2 - var(--wf-space-3) * 2);
 }
 .app-snav__heading {
   display: flex;
@@ -453,7 +470,13 @@ button.app-snav__heading:hover { background: var(--wf-color-bg-muted); color: va
   visibility: visible;
   transition: grid-template-rows var(--wf-duration) ease, visibility 0s linear 0s;
 }
-.app-snav__children > div { min-height: 0; overflow: hidden; }
+.app-snav__children > div {
+  min-height: 0;
+  overflow: hidden;
+  /* room on the left so the clip doesn't cut off the current-page bar, which sits 8px outside the link */
+  margin-left: calc(var(--wf-space-2) * -1);
+  padding-left: var(--wf-space-2);
+}
 .app-snav__children[data-open="false"],
 body.is-rail .app-sidebar .app-snav__children {
   grid-template-rows: 0fr;
@@ -461,7 +484,10 @@ body.is-rail .app-sidebar .app-snav__children {
   transition: grid-template-rows var(--wf-duration) ease, visibility 0s linear var(--wf-duration);
 }
 /* Children line up with the parent's label: 16px padding + 24px icon + 12px gap */
-.app-snav__link--sub { padding-left: calc(var(--wf-space-4) + var(--wf-icon-md) + var(--wf-space-3)); }
+.app-snav__link--sub {
+  gap: var(--wf-space-2);
+  padding-left: calc(var(--wf-space-4) + var(--wf-icon-md) + var(--wf-space-3));   /* icon starts under the parent's label */
+}
 
 /* ---------- Collapsed rail ---------- */
 
